@@ -1,0 +1,149 @@
+// Modelo de datos común a todas las disciplinas de combate.
+// Lo que cambia entre disciplinas vive en PerfilDisciplina; el resto es igual.
+
+export type Sexo = "M" | "F";
+export type Nivel = "principiante" | "amateur" | "competidor";
+export type Prioridad = "A" | "B" | "C";
+export type TipoPesaje = "dia_anterior" | "mismo_dia";
+
+/** Cómo es un combate en la disciplina (puede variar por formato: amateur/pro). */
+export interface EstructuraCombate {
+  rounds: number;
+  duracionRoundSeg: number;
+  descansoSeg: number;
+}
+
+/** Formato de evento: torneo (varias peleas en un día) o pelea única (campamento). */
+export interface FormatoEvento {
+  id: string;
+  nombre: string;
+  combate: EstructuraCombate;
+  combatesPorDia: { min: number; max: number };
+  /** Semanas típicas de preparación específica. */
+  semanasCampamento: number;
+}
+
+/** Prueba de resistencia específica: máximo de acciones en N series. */
+export interface PruebaEspecifica {
+  nombre: string;
+  accion: string; // p. ej. "patadas bandal"
+  series: number;
+  duracionSerieSeg: number;
+  descansoSeg: number;
+}
+
+export interface Drill {
+  nombre: string;
+  descripcion: string;
+}
+
+export interface PerfilDisciplina {
+  id: string;
+  nombre: string;
+  estado: "validado" | "borrador";
+  formatos: FormatoEvento[];
+  prueba: PruebaEspecifica;
+  /** Categorías de peso (límite superior en kg; null = categoría abierta "+"). */
+  categorias: Record<Sexo, (number | null)[]>;
+  /** Contenido técnico-táctico por fase. */
+  tecnica: Record<Fase, Drill[]>;
+  /** Variantes de sparring del sábado por fase. */
+  sparring: Record<Fase, Drill>;
+  /** Estilos de rival a buscar para la rotación de sparring. */
+  estilosRival: string[];
+  /** Énfasis físico adicional (p. ej. flexibilidad en TKD). */
+  enfasisFisico: string[];
+}
+
+export interface Atleta {
+  nombre: string;
+  sexo: Sexo;
+  edad: number;
+  nivel: Nivel;
+  disciplinaId: string;
+  ciudad: string;
+  altitudM: number;
+}
+
+export interface SerieResultado {
+  acciones: number;
+  /** Pulso al terminar la serie. */
+  fcFinal?: number;
+  /** Pulso tras el descanso. */
+  fcTrasDescanso?: number;
+}
+
+export interface Evaluacion {
+  fecha: string; // ISO yyyy-mm-dd
+  pesoKg: number;
+  grasaPct: number;
+  rm: { sentadilla: number; pesoMuerto: number; pressBanca: number };
+  saltoCm: number;
+  prueba: SerieResultado[];
+}
+
+export interface Competencia {
+  nombre: string;
+  fecha: string; // ISO
+  prioridad: Prioridad;
+  formatoId: string;
+  ciudad: string;
+  altitudM: number;
+  categoriaKg: number | null;
+  pesaje: TipoPesaje;
+}
+
+export type Fase = "acumulacion" | "intensificacion" | "realizacion" | "taper";
+
+export interface Bloque {
+  nombre: string;
+  detalle: string;
+}
+
+export interface Sesion {
+  momento: "AM" | "PM" | "Día completo";
+  titulo: string;
+  bloques: Bloque[];
+}
+
+export interface Dia {
+  fecha: string;
+  nombreDia: string;
+  sesiones: Sesion[];
+  esCompetencia?: boolean;
+}
+
+export interface Semana {
+  numero: number;
+  fase: Fase;
+  objetivo: string;
+  carga: string;
+  dias: Dia[];
+}
+
+export type Nivel3 = "ok" | "aviso" | "alerta";
+
+export interface Aviso {
+  nivel: Nivel3;
+  tema: string;
+  mensaje: string;
+}
+
+export interface Plan {
+  competencia: Competencia;
+  inicio: string;
+  semanas: Semana[];
+  avisos: Aviso[];
+  metricas: MetricasEvaluacion;
+}
+
+export interface MetricasEvaluacion {
+  masaMagraKg: number;
+  accionesTotales: number;
+  /** (serie 1 − última) / serie 1, en %. Menor es mejor. */
+  indiceFatigaPct: number;
+  /** Media de pulsaciones recuperadas en el descanso. Mayor es mejor. */
+  recuperacionMediaLpm: number | null;
+  /** Fuerza relativa: RM sentadilla / peso corporal. */
+  sentadillaRelativa: number;
+}
