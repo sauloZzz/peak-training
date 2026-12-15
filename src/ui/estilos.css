@@ -70,6 +70,9 @@ button.primario {
   width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 14px 16px;
   display: flex; flex-direction: column; gap: 2px; cursor: pointer; border-left: 6px solid var(--borde);
 }
+.fase-adaptacion .cabecera-semana { border-left-color: #64748b; }
+.fase-general .cabecera-semana { border-left-color: #0891b2; }
+.fase-descarga .cabecera-semana { border-left-color: #a3a3a3; }
 .fase-acumulacion .cabecera-semana { border-left-color: #2563eb; }
 .fase-intensificacion .cabecera-semana { border-left-color: #d97706; }
 .fase-realizacion .cabecera-semana { border-left-color: #dc2626; }
@@ -87,3 +90,9 @@ button.primario {
 .sesion-titulo { font-weight: 600; font-size: 0.92rem; }
 .momento { display: inline-block; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; background: var(--borde); margin-right: 4px; }
 .sesion ul { margin: 4px 0 0; padding-left: 18px; font-size: 0.88rem; line-height: 1.45; color: #d4d7dc; }
+
+.titulo-mesociclo { margin: 22px 0 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.titulo-mesociclo small, .cabecera-semana small { color: var(--suave); font-weight: 400; font-size: 0.8rem; }
+.resumen-calendario { margin: 4px 0 0; padding: 10px; border-radius: 8px; background: var(--fondo); border-left: 4px solid var(--ok); font-size: 0.9rem; }
+.resumen-calendario.error { border-color: var(--alerta); }
+input[type="date"] { cursor: pointer; }

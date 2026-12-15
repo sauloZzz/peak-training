@@ -53,20 +53,36 @@ Umbrales 🟡: índice de fatiga > 25% → se prioriza la resistencia específic
 - Diferencia ≥ 800 m: aviso, y se refuerza la base aeróbica.
 - Competir más abajo de donde vives: ventaja.
 
-## 5. Periodización ✅ (`src/motor/plan.ts`)
+## 5. Periodización ✅ estructura / 🟡 progresión (`src/motor/plan.ts`)
 
-Mesociclo de 4 semanas que termina en la competencia:
+El plan cubre **todo el período**, desde la fecha en que el atleta empieza a entrenar (la elige en un calendario) hasta la competencia:
 
-| Semana | Fase | Objetivo |
+```
+Inicio ─► Adaptación (1–3 sem) ─► Mesociclos de preparación general ─► Mesociclo específico (4 sem) ─► Competencia
+```
+
+**Cómo se reparten las semanas:**
+1. Las últimas 4 semanas son siempre el **mesociclo específico**.
+2. Las anteriores se agrupan en **mesociclos generales de 4 semanas**: 3 de carga y 1 de descarga con re-evaluación.
+3. Las semanas que sobran (1 a 3) van al principio como **adaptación**.
+
+Ejemplo: 15 semanas = 3 de adaptación + 2 mesociclos generales + el específico.
+
+| Fase | Objetivo | Fuerza |
 |---|---|---|
-| 1 | Acumulación | Fuerza máxima (75%), base aeróbica, volumen técnico |
-| 2 | Intensificación | Potencia (80–85%), intervalos específicos con la estructura real del combate |
-| 3 | Realización | Rounds de sobrecarga (rounds + 2, descanso × 0,75), simulación de torneo, rotación de rivales |
-| 4 | Taper | Volumen bajo, intensidad alta y breve |
+| Adaptación | Retomar la rutina, técnica de los ejercicios | 3×10 al 60% |
+| Preparación general | Base de fuerza, aeróbica y técnica | Progresión 🟡: 4×10 al 65% → 4×8 al 70% → 4×6 al 75% |
+| Descarga | Asimilar la carga; re-evaluación (viernes: 1RM y salto; sábado: peso, % de grasa y prueba específica) | 3×5 al 65% |
+| Acumulación | Fuerza máxima, base aeróbica, volumen técnico | 4×6 al 75% |
+| Intensificación | Potencia, intervalos con la estructura real del combate | 80–85% |
+| Realización | Rounds de sobrecarga (rounds + 2, descanso × 0,75), simulación de torneo, rotación de rivales | 85%, mantenimiento |
+| Taper | Volumen bajo, intensidad alta y breve | 2×2 al 80% |
 
-- Si faltan menos de 4 semanas, se comprime quitando primero la acumulación.
-- Si faltan más, el plan cubre las últimas 4 y avisa que antes va preparación general.
+- La primera semana puede empezar a mitad de semana: se respeta el día elegido.
+- Si hay menos de 4 semanas, el mesociclo específico se comprime quitando primero la acumulación.
+- Más de 52 semanas: aviso para meter competencias intermedias (B o C).
 - **Prioridad A**: taper completo. **B/C**: se mantiene la carga hasta 4 días antes (con −20% de volumen) y luego un ajuste corto.
+- Las cargas se calculan con el último RM registrado: tras cada re-evaluación hay que actualizar los datos en la app.
 
 ## 6. Semana tipo ✅
 
@@ -95,7 +111,8 @@ Mesociclo de 4 semanas que termina en la competencia:
 ## Pendiente de definir
 
 - [ ] Validar los umbrales 🟡 con resultados reales de atletas.
-- [ ] Varias competencias en el calendario (encadenar mesociclos mes a mes).
+- [ ] Varias competencias en el calendario (competir mes a mes dentro del mismo período).
+- [ ] Guardar el historial de evaluaciones para ver el progreso entre mesociclos.
 - [ ] Registro diario (pulso, RPE, peso, sueño) y ajuste automático de la carga.
 - [ ] Más drills por fase para que las tardes no se repitan.
 - [ ] Perfiles de boxeo, kickboxing y MMA validados por alguien de cada disciplina.

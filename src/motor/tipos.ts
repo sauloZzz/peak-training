@@ -46,9 +46,9 @@ export interface PerfilDisciplina {
   /** Categorías de peso (límite superior en kg; null = categoría abierta "+"). */
   categorias: Record<Sexo, (number | null)[]>;
   /** Contenido técnico-táctico por fase. */
-  tecnica: Record<Fase, Drill[]>;
+  tecnica: Record<FaseContenido, Drill[]>;
   /** Variantes de sparring del sábado por fase. */
-  sparring: Record<Fase, Drill>;
+  sparring: Record<FaseContenido, Drill>;
   /** Estilos de rival a buscar para la rotación de sparring. */
   estilosRival: string[];
   /** Énfasis físico adicional (p. ej. flexibilidad en TKD). */
@@ -93,7 +93,13 @@ export interface Competencia {
   pesaje: TipoPesaje;
 }
 
-export type Fase = "acumulacion" | "intensificacion" | "realizacion" | "taper";
+/** Fases del mesociclo específico: las disciplinas definen contenido para cada una. */
+export type FaseContenido = "acumulacion" | "intensificacion" | "realizacion" | "taper";
+
+/** Todas las fases del macrociclo. Las de preparación general reutilizan contenido de las específicas. */
+export type Fase = FaseContenido | "adaptacion" | "general" | "descarga";
+
+export type TipoMesociclo = "adaptacion" | "general" | "especifico";
 
 export interface Bloque {
   nombre: string;
@@ -115,6 +121,8 @@ export interface Dia {
 
 export interface Semana {
   numero: number;
+  mesociclo: number;
+  tipoMesociclo: TipoMesociclo;
   fase: Fase;
   objetivo: string;
   carga: string;

@@ -1,14 +1,23 @@
 import { avisosAltitud, requiereRefuerzoAerobico } from "./ambiente";
 import { avisosEvaluacion, calcularMetricas, cargaKg, UMBRALES } from "./evaluacion";
-import { diasEntre, indiceDiaSemana, lunesDe, nombreDia, sumarDias } from "./fechas";
+import { diasEntre, fechaLegible, indiceDiaSemana, lunesDe, nombreDia, sumarDias } from "./fechas";
 import { evaluarPeso } from "./peso";
 import type {
-  Atleta, Aviso, Bloque, Competencia, Dia, Evaluacion, Fase, FormatoEvento,
-  PerfilDisciplina, Plan, Semana, Sesion,
+  Atleta, Aviso, Bloque, Competencia, Dia, Evaluacion, Fase, FaseContenido, FormatoEvento,
+  PerfilDisciplina, Plan, Semana, Sesion, TipoMesociclo,
 } from "./tipos";
 
 export const REGLAS_PLAN = {
-  semanasMesociclo: 4,
+  /** Duración del mesociclo específico (el último, que termina en la competencia). */
+  semanasMesocicloEspecifico: 4,
+  /** Mesociclo de preparación general: semanas de carga + 1 de descarga con re-evaluación. */
+  semanasCargaGeneral: 3,
+  /** Progresión semanal en la preparación general: % del RM y repeticiones. */
+  progresionGeneral: [
+    { pct: 0.65, reps: 10 },
+    { pct: 0.7, reps: 8 },
+    { pct: 0.75, reps: 6 },
+  ],
   /** Nada de sparring duro a menos de estos días de competir. */
   diasSinSparringDuro: 5,
   /** Días antes de la competencia que siempre son taper. */
@@ -17,15 +26,28 @@ export const REGLAS_PLAN = {
   esperaSimulacionMin: 15,
 };
 
-const FASES_POR_SEMANAS: Record<number, Fase[]> = {
+const FASES_ESPECIFICAS: Record<number, FaseContenido[]> = {
   4: ["acumulacion", "intensificacion", "realizacion", "taper"],
   3: ["intensificacion", "realizacion", "taper"],
   2: ["realizacion", "taper"],
   1: ["taper"],
 };
 
+export const NOMBRE_FASE: Record<Fase, string> = {
+  adaptacion: "Adaptación",
+  general: "Preparación general",
+  descarga: "Descarga y re-evaluación",
+  acumulacion: "Acumulación",
+  intensificacion: "Intensificación",
+  realizacion: "Realización",
+  taper: "Taper y competencia",
+};
+
 const INFO_FASE: Record<Fase, { objetivo: string; carga: string }> = {
-  acumulacion: { objetivo: "Base: fuerza máxima, base aeróbica y volumen técnico", carga: "Volumen alto · intensidad media" },
+  adaptacion: { objetivo: "Retomar la rutina: técnica de los ejercicios, base aeróbica y fundamentos", carga: "Volumen medio · intensidad baja" },
+  general: { objetivo: "Construir la base: fuerza, capacidad aeróbica y técnica", carga: "Volumen alto · intensidad media, en progresión semanal" },
+  descarga: { objetivo: "Asimilar la carga y repetir la evaluación", carga: "Volumen bajo · intensidad media" },
+  acumulacion: { objetivo: "Base específica: fuerza máxima, base aeróbica y volumen técnico", carga: "Volumen alto · intensidad media" },
   intensificacion: { objetivo: "Potencia e intervalos específicos de combate", carga: "Volumen alto · intensidad alta" },
   realizacion: { objetivo: "Simular y superar las exigencias del combate y del torneo", carga: "Volumen medio · intensidad máxima" },
   taper: { objetivo: "Llegar fresco a la competencia", carga: "Volumen bajo · intensidad alta y breve" },
@@ -40,41 +62,70 @@ interface Contexto {
   refuerzoAerobico: boolean;
 }
 
+interface SemanaPlaneada {
+  fase: Fase;
+  mesociclo: number;
+  tipoMesociclo: TipoMesociclo;
+  /** Posición dentro del mesociclo (0 = primera semana). */
+  semanaEnMeso: number;
+}
+
+/**
+ * Reparte las semanas entre la fecha de inicio y la competencia:
+ * adaptación (semanas sobrantes) → mesociclos generales (3 de carga + 1 de descarga) → mesociclo específico.
+ */
+export function estructurarSemanas(totalSemanas: number): SemanaPlaneada[] {
+  const r = REGLAS_PLAN;
+  const especificas = Math.min(r.semanasMesocicloEspecifico, totalSemanas);
+  const previas = totalSemanas - especificas;
+  const largoGeneral = r.semanasCargaGeneral + 1;
+  const mesosGenerales = Math.floor(previas / largoGeneral);
+  const adaptacion = previas % largoGeneral;
+
+  const semanas: SemanaPlaneada[] = [];
+  let meso = 0;
+  if (adaptacion > 0) {
+    meso++;
+    for (let i = 0; i < adaptacion; i++) semanas.push({ fase: "adaptacion", mesociclo: meso, tipoMesociclo: "adaptacion", semanaEnMeso: i });
+  }
+  for (let m = 0; m < mesosGenerales; m++) {
+    meso++;
+    for (let i = 0; i < r.semanasCargaGeneral; i++) semanas.push({ fase: "general", mesociclo: meso, tipoMesociclo: "general", semanaEnMeso: i });
+    semanas.push({ fase: "descarga", mesociclo: meso, tipoMesociclo: "general", semanaEnMeso: r.semanasCargaGeneral });
+  }
+  meso++;
+  FASES_ESPECIFICAS[especificas].forEach((fase, i) =>
+    semanas.push({ fase, mesociclo: meso, tipoMesociclo: "especifico", semanaEnMeso: i }));
+  return semanas;
+}
+
+/**
+ * Genera el plan completo desde `inicio` (fecha en que el atleta empieza) hasta la competencia.
+ */
 export function generarPlan(
   atleta: Atleta,
   ev: Evaluacion,
   comp: Competencia,
   disc: PerfilDisciplina,
-  hoy: string,
+  inicio: string,
 ): Plan {
   const formato = disc.formatos.find((f) => f.id === comp.formatoId) ?? disc.formatos[0];
-  if (diasEntre(hoy, comp.fecha) < 0) throw new Error("La competencia ya pasó.");
+  if (diasEntre(inicio, comp.fecha) < 0) throw new Error("La fecha de inicio es posterior a la competencia.");
 
   const metricas = calcularMetricas(ev);
   const avisos: Aviso[] = [];
-  const peso = evaluarPeso(atleta, ev, comp, hoy);
+  const peso = evaluarPeso(atleta, ev, comp, inicio);
   avisos.push(peso.aviso, ...avisosAltitud(atleta, comp), ...avisosEvaluacion(metricas));
 
-  const lunesComp = lunesDe(comp.fecha);
-  const semanasDisponibles = diasEntre(lunesDe(hoy), lunesComp) / 7 + 1;
-  const n = Math.min(REGLAS_PLAN.semanasMesociclo, semanasDisponibles);
-  const fases = FASES_POR_SEMANAS[n];
+  const lunesInicio = lunesDe(inicio);
+  const totalSemanas = diasEntre(lunesInicio, lunesDe(comp.fecha)) / 7 + 1;
+  const estructura = estructurarSemanas(totalSemanas);
+  avisos.push(avisoCalendario(estructura, inicio, comp));
 
-  if (semanasDisponibles > REGLAS_PLAN.semanasMesociclo) {
-    avisos.push({
-      nivel: "ok", tema: "Calendario",
-      mensaje: `Faltan ${semanasDisponibles} semanas. Este mesociclo cubre las últimas 4; antes, haz preparación general (otro bloque de acumulación) y repite la evaluación al empezar este.`,
-    });
-  } else if (n < REGLAS_PLAN.semanasMesociclo) {
-    avisos.push({
-      nivel: "aviso", tema: "Calendario",
-      mensaje: `Solo hay ${n} semana(s) hasta la competencia: el mesociclo se comprime y empieza en la fase de ${fases[0]}.`,
-    });
-  }
   if (comp.prioridad !== "A") {
     avisos.push({
       nivel: "ok", tema: "Prioridad",
-      mensaje: `Competencia ${comp.prioridad}: se hace un ajuste corto de 3 días en lugar del taper completo, para no cortar la carga de fondo.`,
+      mensaje: `Competencia ${comp.prioridad}: se hace un ajuste corto en lugar del taper completo, para no cortar la carga de fondo.`,
     });
   }
   if (formato.combatesPorDia.max > 1) {
@@ -91,7 +142,7 @@ export function generarPlan(
   }
   avisos.push({
     nivel: "ok", tema: "Re-evaluación",
-    mensaje: "Tras la competencia y 2–3 días de recuperación, repite la evaluación para armar el siguiente mesociclo.",
+    mensaje: "Tras la competencia y 2–3 días de recuperación, repite la evaluación para armar el siguiente ciclo.",
   });
 
   const refuerzoAerobico =
@@ -99,47 +150,105 @@ export function generarPlan(
     (metricas.recuperacionMediaLpm != null && metricas.recuperacionMediaLpm < UMBRALES.recuperacionBajaLpm);
 
   const ctx: Contexto = { atleta, ev, comp, disc, formato, refuerzoAerobico };
-  const inicio = sumarDias(lunesComp, -7 * (n - 1));
-  const semanas: Semana[] = fases.map((fase, i) => {
-    const lunes = sumarDias(inicio, 7 * i);
+  const semanas: Semana[] = estructura.map((sp, i) => {
+    const lunes = sumarDias(lunesInicio, 7 * i);
     const dias: Dia[] = [];
     for (let d = 0; d < 7; d++) {
       const fecha = sumarDias(lunes, d);
-      dias.push(construirDia(ctx, fase, fecha));
+      if (diasEntre(inicio, fecha) < 0) continue; // la primera semana puede empezar a mitad de semana
+      dias.push(construirDia(ctx, sp, fecha));
     }
-    return { numero: i + 1, fase, ...INFO_FASE[fase], dias };
+    return {
+      numero: i + 1, mesociclo: sp.mesociclo, tipoMesociclo: sp.tipoMesociclo,
+      fase: sp.fase, ...INFO_FASE[sp.fase], dias,
+    };
   });
 
   return { competencia: comp, inicio, semanas, avisos, metricas };
 }
 
+function avisoCalendario(estructura: SemanaPlaneada[], inicio: string, comp: Competencia): Aviso {
+  const n = estructura.length;
+  const desde = `Del ${fechaLegible(inicio)} al ${fechaLegible(comp.fecha)}`;
+  if (n < REGLAS_PLAN.semanasMesocicloEspecifico) {
+    return {
+      nivel: "aviso", tema: "Calendario",
+      mensaje: `${desde} hay solo ${n} semana(s): el mesociclo específico se comprime y empieza en la fase de ${NOMBRE_FASE[estructura[0].fase].toLowerCase()}.`,
+    };
+  }
+  const adaptacion = estructura.filter((s) => s.fase === "adaptacion").length;
+  const generales = new Set(estructura.filter((s) => s.tipoMesociclo === "general").map((s) => s.mesociclo)).size;
+  const partes = [
+    adaptacion ? `${adaptacion} semana(s) de adaptación` : "",
+    generales ? `${generales} mesociclo(s) de preparación general con re-evaluación al final de cada uno` : "",
+    "el mesociclo específico de 4 semanas",
+  ].filter(Boolean);
+  const largo = n > 52;
+  return {
+    nivel: largo ? "aviso" : "ok", tema: "Calendario",
+    mensaje: `${desde}: ${n} semanas de preparación. ${capitalizar(partes.join(", "))}.` +
+      (largo ? " Es más de un año: considera competencias intermedias (B o C) para medir tu progreso." : ""),
+  };
+}
+
 // ---------------------------------------------------------------------------
 
-function construirDia(ctx: Contexto, fase: Fase, fecha: string): Dia {
+/** Las fases de preparación general reutilizan el contenido técnico de acumulación. */
+function contenido(fase: Fase): FaseContenido {
+  return fase === "adaptacion" || fase === "general" || fase === "descarga" ? "acumulacion" : fase;
+}
+
+function construirDia(ctx: Contexto, sp: SemanaPlaneada, fecha: string): Dia {
   const base = { fecha, nombreDia: nombreDia(fecha) };
   // El taper se cuenta en días hasta la competencia, no por semana de calendario:
   // si la competencia cae a mitad de semana, los últimos días de la semana anterior ya son taper.
-  if (fase === "taper" || diasEntre(fecha, ctx.comp.fecha) <= REGLAS_PLAN.diasTaper) {
+  if (sp.fase === "taper" || diasEntre(fecha, ctx.comp.fecha) <= REGLAS_PLAN.diasTaper) {
     return { ...base, ...diaTaper(ctx, fecha) };
   }
-  return { ...base, sesiones: sesionesNormales(ctx, fase, indiceDiaSemana(fecha)) };
+  return { ...base, sesiones: sesionesNormales(ctx, sp.fase, indiceDiaSemana(fecha), sp.semanaEnMeso) };
 }
 
-function sesionesNormales(ctx: Contexto, fase: Fase, dia: number): Sesion[] {
+function sesionesNormales(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso = 0): Sesion[] {
   if (dia === 6) return [{ momento: "Día completo", titulo: "Descanso", bloques: [{ nombre: "Descanso total", detalle: "Sueño, alimentación e hidratación." }] }];
-  if (dia === 5) return [sabadoSparring(ctx, fase)];
-  return [gimnasio(ctx, fase, dia), tarde(ctx, fase, dia)];
+  if (dia === 5) return [sabado(ctx, fase)];
+  return [gimnasio(ctx, fase, dia, semanaEnMeso), tarde(ctx, fase, dia)];
 }
 
-function gimnasio(ctx: Contexto, fase: Fase, dia: number): Sesion {
+function gimnasio(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso: number): Sesion {
   const rm = ctx.ev.rm;
   const s = (pct: number) => `${cargaKg(rm.sentadilla, pct)} kg`;
   const pm = (pct: number) => `${cargaKg(rm.pesoMuerto, pct)} kg`;
   const pb = (pct: number) => `${cargaKg(rm.pressBanca, pct)} kg`;
+  const pctTxt = (pct: number) => `${Math.round(pct * 1000) / 10}%`;
   const enfasis = ctx.disc.enfasisFisico;
   const aerobico = ctx.refuerzoAerobico ? "45'" : "30–35'";
+  const prog = REGLAS_PLAN.progresionGeneral;
+  const g = prog[Math.min(semanaEnMeso, prog.length - 1)];
 
   const plantillas: Record<Exclude<Fase, "taper">, Omit<Sesion, "momento">[]> = {
+    adaptacion: [
+      ses("Técnica de fuerza", ["Sentadilla", `3×10 con ${s(0.6)} (60%), técnica impecable`], ["Press de banca", `3×10 con ${pb(0.6)} (60%)`], ["Remo con mancuerna", "3×12"], [enfasis[2] ?? "Core", "3 series"]),
+      ses("Base aeróbica", ["Rodaje o bicicleta", `${aerobico} en zona 2 (puedes hablar)`], [enfasis[0] ?? "Movilidad", "15'"]),
+      ses("Técnica de fuerza", ["Peso muerto", `3×8 con ${pm(0.6)} (60%)`], ["Técnica de cargada", "5×3 con barra vacía"], ["Zancadas", "3×10 por pierna"]),
+      ses("Aeróbico por intervalos suaves", ["Carrera", "6×2' a ritmo moderado, 1' caminando"], [enfasis[0] ?? "Movilidad", "10'"]),
+      ses("Circuito general", ["Circuito", "3 vueltas: 10 sentadillas goblet, 10 flexiones, 10 swings con pesa rusa, 200 m de carrera suave"]),
+    ],
+    general: [
+      ses("Fuerza base", ["Sentadilla", `4×${g.reps} con ${s(g.pct)} (${pctTxt(g.pct)})`], ["Press de banca", `4×${g.reps} con ${pb(g.pct)} (${pctTxt(g.pct)})`], ["Dominadas", "4× al máximo"], [enfasis[2] ?? "Core", "3 series"]),
+      ses("Base aeróbica", ["Rodaje o bicicleta", `${ctx.refuerzoAerobico ? "50'" : "40'"} en zona 2`], [enfasis[0] ?? "Movilidad", "15'"]),
+      ses("Fuerza base y halterofilia", ["Peso muerto", `4×${Math.max(g.reps - 2, 4)} con ${pm(g.pct)} (${pctTxt(g.pct)})`], ["Cargada técnica", "5×3, carga moderada"], ["Zancadas", "3×10 por pierna"]),
+      ses("Intervalos aeróbicos", ["Carrera", `${4 + semanaEnMeso}×3' al 85% de FC máx, 2' de recuperación`], [enfasis[0] ?? "Movilidad", "10'"]),
+      ses("Fuerza-resistencia (crossfit)", ["Circuito", "5 vueltas: 10 thrusters, 10 burpees, 15 swings con pesa rusa, 200 m de carrera"]),
+    ],
+    descarga: [
+      ses("Fuerza ligera", ["Sentadilla", `3×5 con ${s(0.65)} (65%)`], ["Press de banca", `3×5 con ${pb(0.65)} (65%)`]),
+      ses("Aeróbico suave", ["Rodaje suave", "25'"], [enfasis[0] ?? "Movilidad", "15'"]),
+      ses("Fuerza ligera", ["Peso muerto", `3×4 con ${pm(0.65)} (65%)`], ["Movilidad", "15'"]),
+      ses("Movilidad", ["Movilidad y estiramientos", "30'"]),
+      ses("Re-evaluación de fuerza",
+        ["1RM", "Sentadilla, peso muerto y press de banca (o estimado a partir de un 3RM)"],
+        ["Salto máximo", "3 intentos, cuenta el mejor"]),
+    ],
     acumulacion: [
       ses("Fuerza máxima", ["Sentadilla", `4×6 con ${s(0.75)} (75%)`], ["Press de banca", `4×6 con ${pb(0.75)} (75%)`], ["Remo con barra", "4×8"], [enfasis[2] ?? "Core", "3 series"]),
       ses("Base aeróbica", ["Rodaje o bicicleta", `${aerobico} en zona 2 (puedes hablar)`], [enfasis[0] ?? "Movilidad", "15'"]),
@@ -166,7 +275,7 @@ function gimnasio(ctx: Contexto, fase: Fase, dia: number): Sesion {
 }
 
 function tarde(ctx: Contexto, fase: Fase, dia: number): Sesion {
-  const t = ctx.disc.tecnica[fase];
+  const t = ctx.disc.tecnica[contenido(fase)];
   const c = ctx.formato.combate;
   const drill = (i: number): [string, string] => {
     const d = t[i % t.length];
@@ -176,7 +285,11 @@ function tarde(ctx: Contexto, fase: Fase, dia: number): Sesion {
     "Intervalos específicos de combate",
     `${rounds} rounds × ${fmt(c.duracionRoundSeg)} con ${fmt(descanso)} de descanso, ráfagas al máximo cada 5–10\". Mide el pulso al final de cada round y tras el descanso.`,
   ];
+  const disciplina = ctx.disc.nombre.split(" (")[0];
 
+  if (fase === "descarga") {
+    return { momento: "PM", ...ses(`${disciplina}: técnica (volumen reducido)`, drill(dia)) };
+  }
   if (fase === "intensificacion" && dia === 1) {
     return { momento: "PM", ...ses("Intervalos específicos", hiit(c.rounds, c.descansoSeg), ["Series", "3 series con 4' entre series"]) };
   }
@@ -186,10 +299,10 @@ function tarde(ctx: Contexto, fase: Fase, dia: number): Sesion {
   if (fase === "realizacion" && dia === 3) {
     return { momento: "PM", ...simulacionEvento(ctx) };
   }
-  if (fase !== "acumulacion" && dia === 4) {
+  if ((fase === "intensificacion" || fase === "realizacion") && dia === 4) {
     return { momento: "PM", ...ses("Táctica", drill(2), ["Sombra con plan de pelea", `${c.rounds} rounds × ${fmt(c.duracionRoundSeg)}`]) };
   }
-  return { momento: "PM", ...ses(`${ctx.disc.nombre.split(" (")[0]}: técnica y táctica`, drill(dia), drill(dia + 1)) };
+  return { momento: "PM", ...ses(`${disciplina}: técnica y táctica`, drill(dia), drill(dia + 1)) };
 }
 
 function simulacionEvento(ctx: Contexto): Omit<Sesion, "momento"> {
@@ -206,8 +319,18 @@ function simulacionEvento(ctx: Contexto): Omit<Sesion, "momento"> {
   return ses("Simulación de combate", ["Combate", `${c.rounds + 1} rounds × ${fmt(c.duracionRoundSeg)} (uno más que en competencia)`]);
 }
 
-function sabadoSparring(ctx: Contexto, fase: Fase): Sesion {
-  const sp = ctx.disc.sparring[fase];
+function sabado(ctx: Contexto, fase: Fase): Sesion {
+  if (fase === "descarga") {
+    const p = ctx.disc.prueba;
+    return ses2("Día completo", "Re-evaluación",
+      ["Composición corporal", "Peso y % de grasa, en ayunas"],
+      [p.nombre, `Máximo de ${p.accion} en ${p.series}×${fmt(p.duracionSerieSeg)} con ${fmt(p.descansoSeg)} de descanso, midiendo el pulso`],
+      ["Actualiza la app", "Registra los resultados de ayer y de hoy para recalcular las cargas del siguiente mesociclo"]);
+  }
+  if (fase === "adaptacion") {
+    return ses2("Día completo", "Sparring", ["Sparring técnico ligero", "Contacto ligero para recuperar la distancia y el timing; sin buscar ganar el round."]);
+  }
+  const sp = ctx.disc.sparring[contenido(fase)];
   const bloques: Bloque[] = [{ nombre: sp.nombre, detalle: sp.descripcion }];
   if (fase === "realizacion") {
     bloques.push({ nombre: "Estilos a buscar", detalle: ctx.disc.estilosRival.join(", ") });
@@ -272,4 +395,8 @@ function fmt(seg: number): string {
   if (seg % 60 === 0) return `${seg / 60}'`;
   if (seg > 60) return `${Math.floor(seg / 60)}'${seg % 60}"`;
   return `${seg}"`;
+}
+
+function capitalizar(t: string): string {
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }

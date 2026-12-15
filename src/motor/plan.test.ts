@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generarPlan } from "./plan";
+import { estructurarSemanas, generarPlan } from "./plan";
 import { evaluarPeso } from "./peso";
 import { calcularMetricas } from "./evaluacion";
 import { avisosAltitud } from "./ambiente";
@@ -109,5 +109,51 @@ describe("plan", () => {
     expect(p.semanas).toHaveLength(4);
     expect(JSON.stringify(p)).toContain("Simulación de combate");
     expect(p.avisos.some((a) => a.tema === "Disciplina")).toBe(true);
+  });
+});
+
+describe("plan desde la fecha de inicio", () => {
+  it("reparte adaptación, mesociclos generales y el específico", () => {
+    const fases = estructurarSemanas(13).map((s) => s.fase);
+    expect(fases).toEqual([
+      "adaptacion",
+      "general", "general", "general", "descarga",
+      "general", "general", "general", "descarga",
+      "acumulacion", "intensificacion", "realizacion", "taper",
+    ]);
+  });
+
+  it("cubre todo el período, empezando el día elegido aunque sea a mitad de semana", () => {
+    // Miércoles 16/12/2026 → domingo 28/03/2027
+    const p = generarPlan(atleta, ev, { ...comp, fecha: "2027-03-28" }, taekwondo, "2026-12-16");
+    const dias = p.semanas.flatMap((s) => s.dias);
+    expect(dias[0].fecha).toBe("2026-12-16");
+    expect(dias.at(-1)?.fecha).toBe("2027-03-28");
+    expect(dias.find((d) => d.esCompetencia)?.fecha).toBe("2027-03-28");
+    expect(p.semanas.slice(-4).map((s) => s.fase)).toEqual(["acumulacion", "intensificacion", "realizacion", "taper"]);
+    // no hay días repetidos ni saltos
+    for (let i = 1; i < dias.length; i++) expect(diasEntre(dias[i - 1].fecha, dias[i].fecha)).toBe(1);
+  });
+
+  it("cada mesociclo general termina con re-evaluación", () => {
+    const p = generarPlan(atleta, ev, { ...comp, fecha: "2027-03-28" }, taekwondo, "2026-12-16");
+    const descargas = p.semanas.filter((s) => s.fase === "descarga");
+    expect(descargas.length).toBeGreaterThan(0);
+    for (const s of descargas) expect(JSON.stringify(s)).toContain("Re-evaluación");
+  });
+
+  it("las cargas progresan semana a semana en la preparación general", () => {
+    const p = generarPlan(atleta, ev, { ...comp, fecha: "2027-03-28" }, taekwondo, "2026-12-14");
+    const generales = p.semanas.filter((s) => s.fase === "general").slice(0, 3);
+    const sentadilla = generales.map((s) => s.dias[0].sesiones[0].bloques[0].detalle);
+    expect(sentadilla).toEqual([
+      "4×10 con 77.5 kg (65%)",
+      "4×8 con 85 kg (70%)",
+      "4×6 con 90 kg (75%)",
+    ]);
+  });
+
+  it("rechaza una competencia anterior a la fecha de inicio", () => {
+    expect(() => generarPlan(atleta, ev, comp, taekwondo, "2027-02-10")).toThrow();
   });
 });

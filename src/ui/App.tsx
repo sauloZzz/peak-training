@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { disciplinas, obtenerDisciplina } from "../disciplinas";
-import { hoyIso, sumarDias } from "../motor/fechas";
-import { generarPlan } from "../motor/plan";
+import { diasEntre, fechaLegible, hoyIso, lunesDe, sumarDias } from "../motor/fechas";
+import { generarPlan, NOMBRE_FASE } from "../motor/plan";
 import type { Atleta, Competencia, Evaluacion, Plan, Sexo } from "../motor/tipos";
 import { usePersistente } from "./almacen";
 import { CIUDADES } from "./ciudades";
@@ -9,11 +9,10 @@ import { CIUDADES } from "./ciudades";
 const PASOS = ["Perfil", "Evaluación", "Competencia", "Plan"] as const;
 type Paso = (typeof PASOS)[number];
 
-const NOMBRE_FASE = {
-  acumulacion: "Acumulación",
-  intensificacion: "Intensificación",
-  realizacion: "Realización",
-  taper: "Taper y competencia",
+const NOMBRE_MESOCICLO = {
+  adaptacion: "Adaptación",
+  general: "Preparación general",
+  especifico: "Específico: rumbo a la competencia",
 };
 
 const ATLETA_INICIAL: Atleta = {
@@ -38,15 +37,18 @@ export function App() {
   const [atleta, setAtleta] = usePersistente("atleta", ATLETA_INICIAL);
   const [ev, setEv] = usePersistente("evaluacion", EVAL_INICIAL);
   const [comp, setComp] = usePersistente("competencia", COMP_INICIAL);
+  const [calendario, setCalendario] = usePersistente("calendario", { inicio: hoyIso() });
+  const inicio = calendario.inicio;
   const disc = obtenerDisciplina(atleta.disciplinaId);
 
   const resultado = useMemo((): { plan?: Plan; error?: string } => {
     try {
-      return { plan: generarPlan(atleta, ev, comp, disc, hoyIso()) };
+      return { plan: generarPlan(atleta, ev, comp, disc, inicio) };
     } catch (e) {
       return { error: (e as Error).message };
     }
-  }, [atleta, ev, comp, disc]);
+  }, [atleta, ev, comp, disc, inicio]);
+  const semanasTotales = diasEntre(lunesDe(inicio), lunesDe(comp.fecha)) / 7 + 1;
 
   const siguiente = () => setPaso(PASOS[Math.min(PASOS.indexOf(paso) + 1, PASOS.length - 1)]);
 
@@ -113,7 +115,7 @@ export function App() {
           <Tarjeta titulo="Evaluación inicial">
             <p className="ayuda">Haz estas pruebas al empezar y al terminar cada mesociclo.</p>
             <Campo etiqueta="Fecha de la evaluación">
-              <input type="date" value={ev.fecha} onChange={(e) => setEv({ ...ev, fecha: e.target.value })} />
+              <Fecha valor={ev.fecha} onChange={(v) => setEv({ ...ev, fecha: v })} />
             </Campo>
             <h3>Composición corporal</h3>
             <div className="fila">
@@ -144,23 +146,34 @@ export function App() {
           </Tarjeta>
         )}
 
-        {paso === "Competencia" && (
+        {paso === "Competencia" && (<>
+          <Tarjeta titulo="Tu calendario">
+            <p className="ayuda">Elige el día en que empiezas a entrenar y el día de la competencia. El plan cubre todo ese período.</p>
+            <div className="fila">
+              <Campo etiqueta="Empiezo a entrenar el">
+                <Fecha valor={inicio} onChange={(v) => setCalendario({ inicio: v })} />
+              </Campo>
+              <Campo etiqueta="Fecha de la competencia">
+                <Fecha valor={comp.fecha} onChange={(v) => setComp({ ...comp, fecha: v })} />
+              </Campo>
+            </div>
+            <p className={`resumen-calendario ${semanasTotales < 1 ? "error" : ""}`}>
+              {semanasTotales < 1
+                ? "La competencia debe ser después de la fecha de inicio."
+                : `Del ${fechaLegible(inicio)} al ${fechaLegible(comp.fecha)}: ${semanasTotales} semana(s) de preparación.`}
+            </p>
+          </Tarjeta>
           <Tarjeta titulo="Próxima competencia">
             <Campo etiqueta="Nombre">
               <input value={comp.nombre} placeholder="Ej. Abierto Nacional" onChange={(e) => setComp({ ...comp, nombre: e.target.value })} />
             </Campo>
-            <div className="fila">
-              <Campo etiqueta="Fecha">
-                <input type="date" value={comp.fecha} onChange={(e) => setComp({ ...comp, fecha: e.target.value })} />
-              </Campo>
-              <Campo etiqueta="Prioridad">
-                <select value={comp.prioridad} onChange={(e) => setComp({ ...comp, prioridad: e.target.value as Competencia["prioridad"] })}>
-                  <option value="A">A: la importante (pico completo)</option>
-                  <option value="B">B: intermedia</option>
-                  <option value="C">C: de fogueo</option>
-                </select>
-              </Campo>
-            </div>
+            <Campo etiqueta="Prioridad">
+              <select value={comp.prioridad} onChange={(e) => setComp({ ...comp, prioridad: e.target.value as Competencia["prioridad"] })}>
+                <option value="A">A: la importante (pico completo)</option>
+                <option value="B">B: intermedia</option>
+                <option value="C">C: de fogueo</option>
+              </select>
+            </Campo>
             <Campo etiqueta="Formato">
               <select value={comp.formatoId} onChange={(e) => setComp({ ...comp, formatoId: e.target.value })}>
                 {disc.formatos.map((f) => <option key={f.id} value={f.id}>{f.nombre}</option>)}
@@ -191,7 +204,7 @@ export function App() {
             />
             <button className="primario" onClick={siguiente}>Generar plan</button>
           </Tarjeta>
-        )}
+        </>)}
 
         {paso === "Plan" && (resultado.plan ? <VistaPlan plan={resultado.plan} /> : <Tarjeta titulo="No se pudo generar el plan"><p>{resultado.error}</p></Tarjeta>)}
       </main>
@@ -224,9 +237,16 @@ function VistaPlan({ plan }: { plan: Plan }) {
       </Tarjeta>
 
       {plan.semanas.map((s, i) => (
-        <section key={s.numero} className={`semana fase-${s.fase}`}>
+        <div key={s.numero}>
+        {(i === 0 || plan.semanas[i - 1].mesociclo !== s.mesociclo) && (
+          <h2 className="titulo-mesociclo">
+            Mesociclo {s.mesociclo} · {NOMBRE_MESOCICLO[s.tipoMesociclo]}
+            <small>{plan.semanas.filter((x) => x.mesociclo === s.mesociclo).length} semanas</small>
+          </h2>
+        )}
+        <section className={`semana fase-${s.fase}`}>
           <button className="cabecera-semana" onClick={() => setAbierta(abierta === i ? -1 : i)}>
-            <span className="fase">Semana {s.numero} · {NOMBRE_FASE[s.fase]}</span>
+            <span className="fase">Semana {s.numero} · {NOMBRE_FASE[s.fase]} <small>desde el {fechaLegible(s.dias[0].fecha)}</small></span>
             <span className="objetivo">{s.objetivo}</span>
             <span className="carga">{s.carga}</span>
           </button>
@@ -248,6 +268,7 @@ function VistaPlan({ plan }: { plan: Plan }) {
             </div>
           )}
         </section>
+        </div>
       ))}
     </>
   );
@@ -299,4 +320,15 @@ function CiudadAltitud(props: { ciudad: string; altitud: number; etiqueta: strin
 
 function capitalizar(t: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Campo de fecha que abre el calendario al tocarlo. */
+function Fecha({ valor, onChange }: { valor: string; onChange: (v: string) => void }) {
+  return (
+    <input
+      type="date" value={valor}
+      onClick={(e) => e.currentTarget.showPicker?.()}
+      onChange={(e) => e.target.value && onChange(e.target.value)}
+    />
+  );
 }
