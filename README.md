@@ -1,4 +1,4 @@
-# Plan de Combate
+# Peak Training
 
 PWA que genera planes de entrenamiento periodizados (físico + técnico-táctico) para deportes de combate, a partir de una evaluación del atleta y de la fecha de su próxima competencia. Empieza con taekwondo olímpico; boxeo está en borrador.
 

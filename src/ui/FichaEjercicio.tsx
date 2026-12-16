@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import type { Ejercicio } from "../ejercicios/catalogo";
 import { Figura } from "../ejercicios/Figura";
 import type { Bloque } from "../motor/tipos";
@@ -14,7 +15,8 @@ export function FichaEjercicio({ ejercicio: e, bloque, onCerrar }: { ejercicio: 
     return () => { document.removeEventListener("keydown", tecla); document.body.style.overflow = antes; };
   }, [onCerrar]);
 
-  return (
+  // Se monta en <body>: así ninguna animación de la vista de abajo encierra la hoja flotante.
+  return createPortal(
     <div className="velo" onClick={onCerrar}>
       <div className="hoja" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo" onClick={(ev) => ev.stopPropagation()}>
         <div className="hoja-escenario">
@@ -26,7 +28,7 @@ export function FichaEjercicio({ ejercicio: e, bloque, onCerrar }: { ejercicio: 
           <h2 id="ficha-titulo">{e.nombre}</h2>
           <ul className="chips">{e.musculos.map((m) => <li key={m}>{m}</li>)}</ul>
           {bloque && (
-            <div className="hoy">
+            <div className="en-plan">
               <span>En tu plan de hoy</span>
               <strong>{bloque.nombre}</strong>
               <p>{bloque.detalle}</p>
@@ -38,6 +40,7 @@ export function FichaEjercicio({ ejercicio: e, bloque, onCerrar }: { ejercicio: 
           <ul className="errores">{e.errores.map((p, i) => <li key={i}>{p}</li>)}</ul>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -9,6 +9,8 @@ import { usePersistente } from "./almacen";
 import { SelectorEquipo } from "./Equipo";
 import { Icono, type NombreIcono } from "./iconos";
 import { SelectorUbicacion } from "./Ubicacion";
+import { Bienvenida } from "./Bienvenida";
+import { LogoPeak } from "./Logo";
 import { VistaPlan } from "./VistaPlan";
 
 const PASOS = ["Perfil", "Evaluación", "Equipo", "Competencia", "Plan"] as const;
@@ -79,20 +81,21 @@ export function App() {
 
   return (
     <div className="app">
+      <Bienvenida />
       <header className="barra">
-        <span className="marca">Plan de Combate</span>
-        <h1>{paso === "Plan" ? (atleta.nombre ? `Hola, ${atleta.nombre.split(" ")[0]}` : "Tu plan") : paso}</h1>
+        <LogoPeak className="logo-barra" />
+        <h1 key={paso} className="entrar">{paso === "Plan" ? (atleta.nombre ? `Hola, ${atleta.nombre.split(" ")[0]}` : "Tu plan") : paso}</h1>
       </header>
       <nav className="navegacion" aria-label="Secciones">
         {PASOS.map((p) => (
           <button key={p} className={p === paso ? "activo" : ""} aria-current={p === paso ? "page" : undefined} onClick={() => ir(p)}>
-            <Icono nombre={ICONO_PASO[p]} />
+            <span className="nav-icono"><Icono nombre={ICONO_PASO[p]} /></span>
             <span>{p}</span>
           </button>
         ))}
       </nav>
 
-      <main>
+      <main key={paso} className="vista">
         {paso === "Perfil" && (
           <Tarjeta titulo="Tu perfil">
             <Campo etiqueta="Nombre">
