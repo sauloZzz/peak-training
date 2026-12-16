@@ -3,7 +3,7 @@ import { avisosEvaluacion, calcularMetricas, cargaKg, UMBRALES } from "./evaluac
 import { diasEntre, fechaLegible, indiceDiaSemana, lunesDe, nombreDia, sumarDias } from "./fechas";
 import { evaluarPeso } from "./peso";
 import type {
-  Atleta, Aviso, Bloque, Competencia, Dia, Evaluacion, Fase, FaseContenido, FormatoEvento,
+  Atleta, Aviso, Bloque, Competencia, Dia, Drill, Evaluacion, Fase, FaseContenido, FormatoEvento,
   PerfilDisciplina, Plan, Semana, Sesion, TipoMesociclo,
 } from "./tipos";
 
@@ -156,7 +156,7 @@ export function generarPlan(
     for (let d = 0; d < 7; d++) {
       const fecha = sumarDias(lunes, d);
       if (diasEntre(inicio, fecha) < 0) continue; // la primera semana puede empezar a mitad de semana
-      dias.push(construirDia(ctx, sp, fecha));
+      dias.push(construirDia(ctx, sp, i, fecha));
     }
     return {
       numero: i + 1, mesociclo: sp.mesociclo, tipoMesociclo: sp.tipoMesociclo,
@@ -193,25 +193,48 @@ function avisoCalendario(estructura: SemanaPlaneada[], inicio: string, comp: Com
 
 // ---------------------------------------------------------------------------
 
-/** Las fases de preparación general reutilizan el contenido técnico de acumulación. */
+/** Las fases de preparación general reutilizan el contenido de acumulación (sparring y, si no hay fundamentos, técnica). */
 function contenido(fase: Fase): FaseContenido {
-  return fase === "adaptacion" || fase === "general" || fase === "descarga" ? "acumulacion" : fase;
+  return esPreparatoria(fase) ? "acumulacion" : fase;
 }
 
-function construirDia(ctx: Contexto, sp: SemanaPlaneada, fecha: string): Dia {
+function esPreparatoria(fase: Fase): fase is "adaptacion" | "general" | "descarga" {
+  return fase === "adaptacion" || fase === "general" || fase === "descarga";
+}
+
+/** Banco de drills técnico-tácticos que corresponde a la fase. */
+function bancoTecnica(disc: PerfilDisciplina, fase: Fase): Drill[] {
+  if (esPreparatoria(fase) && disc.fundamentos?.length) return disc.fundamentos;
+  return disc.tecnica[contenido(fase)];
+}
+
+/**
+ * Rotación de drills: el primer drill de la tarde avanza 1 por día y 5 por semana (6 si el banco tiene
+ * múltiplo de 5 drills, para no repetir el mismo día de la semana siguiente). El segundo va unos puestos
+ * más adelante en el banco, así ninguna tarde de la semana repite pareja.
+ */
+function rotar<T>(lista: T[], semana: number, dia: number, i: number): T {
+  const n = lista.length;
+  const porSemana = n % 5 === 0 ? 6 : 5;
+  const salto = Math.max(1, Math.floor(n / 2) - (n % 2 === 0 ? 1 : 0));
+  const k = semana * porSemana + dia + i * salto;
+  return lista[k % n];
+}
+
+function construirDia(ctx: Contexto, sp: SemanaPlaneada, semana: number, fecha: string): Dia {
   const base = { fecha, nombreDia: nombreDia(fecha) };
   // El taper se cuenta en días hasta la competencia, no por semana de calendario:
   // si la competencia cae a mitad de semana, los últimos días de la semana anterior ya son taper.
   if (sp.fase === "taper" || diasEntre(fecha, ctx.comp.fecha) <= REGLAS_PLAN.diasTaper) {
     return { ...base, ...diaTaper(ctx, fecha) };
   }
-  return { ...base, sesiones: sesionesNormales(ctx, sp.fase, indiceDiaSemana(fecha), sp.semanaEnMeso) };
+  return { ...base, sesiones: sesionesNormales(ctx, sp.fase, indiceDiaSemana(fecha), sp.semanaEnMeso, semana) };
 }
 
-function sesionesNormales(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso = 0): Sesion[] {
+function sesionesNormales(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso = 0, semana = 0): Sesion[] {
   if (dia === 6) return [{ momento: "Día completo", titulo: "Descanso", bloques: [{ nombre: "Descanso total", detalle: "Sueño, alimentación e hidratación." }] }];
   if (dia === 5) return [sabado(ctx, fase)];
-  return [gimnasio(ctx, fase, dia, semanaEnMeso), tarde(ctx, fase, dia)];
+  return [gimnasio(ctx, fase, dia, semanaEnMeso), tarde(ctx, fase, dia, semana)];
 }
 
 function gimnasio(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso: number): Sesion {
@@ -274,11 +297,11 @@ function gimnasio(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso: number):
   return { momento: "AM", ...plantillas[fase as Exclude<Fase, "taper">][dia] };
 }
 
-function tarde(ctx: Contexto, fase: Fase, dia: number): Sesion {
-  const t = ctx.disc.tecnica[contenido(fase)];
+function tarde(ctx: Contexto, fase: Fase, dia: number, semana: number): Sesion {
+  const t = bancoTecnica(ctx.disc, fase);
   const c = ctx.formato.combate;
   const drill = (i: number): [string, string] => {
-    const d = t[i % t.length];
+    const d = rotar(t, semana, dia, i);
     return [d.nombre, d.descripcion];
   };
   const hiit = (rounds: number, descanso: number): [string, string] => [
@@ -288,7 +311,7 @@ function tarde(ctx: Contexto, fase: Fase, dia: number): Sesion {
   const disciplina = ctx.disc.nombre.split(" (")[0];
 
   if (fase === "descarga") {
-    return { momento: "PM", ...ses(`${disciplina}: técnica (volumen reducido)`, drill(dia)) };
+    return { momento: "PM", ...ses(`${disciplina}: técnica (volumen reducido)`, drill(0)) };
   }
   if (fase === "intensificacion" && dia === 1) {
     return { momento: "PM", ...ses("Intervalos específicos", hiit(c.rounds, c.descansoSeg), ["Series", "3 series con 4' entre series"]) };
@@ -300,9 +323,9 @@ function tarde(ctx: Contexto, fase: Fase, dia: number): Sesion {
     return { momento: "PM", ...simulacionEvento(ctx) };
   }
   if ((fase === "intensificacion" || fase === "realizacion") && dia === 4) {
-    return { momento: "PM", ...ses("Táctica", drill(2), ["Sombra con plan de pelea", `${c.rounds} rounds × ${fmt(c.duracionRoundSeg)}`]) };
+    return { momento: "PM", ...ses("Táctica", drill(0), ["Sombra con plan de pelea", `${c.rounds} rounds × ${fmt(c.duracionRoundSeg)}`]) };
   }
-  return { momento: "PM", ...ses(`${disciplina}: técnica y táctica`, drill(dia), drill(dia + 1)) };
+  return { momento: "PM", ...ses(`${disciplina}: técnica y táctica`, drill(0), drill(1)) };
 }
 
 function simulacionEvento(ctx: Contexto): Omit<Sesion, "momento"> {
@@ -343,6 +366,7 @@ function diaTaper(ctx: Contexto, fecha: string): { sesiones: Sesion[]; esCompete
   const dia = indiceDiaSemana(fecha);
   const t = ctx.disc.tecnica.taper;
   const c = ctx.formato.combate;
+  const tp = (i: number): [string, string] => [t[i % t.length].nombre, t[i % t.length].descripcion];
 
   if (d === 0) {
     const bloques: Bloque[] = [
@@ -363,7 +387,7 @@ function diaTaper(ctx: Contexto, fecha: string): { sesiones: Sesion[]; esCompete
     return { sesiones: [ses2("PM", "Activación", ["Activación", "20–30': movilidad, 3–4 rondas cortas de sombra a ritmo de competencia"], ...pesaje)] };
   }
   if (d === 2) {
-    return { sesiones: [ses2("PM", "Velocidad y táctica (ligera)", [t[0].nombre, t[0].descripcion], [t[1 % t.length].nombre, t[1 % t.length].descripcion])] };
+    return { sesiones: [ses2("PM", "Velocidad y táctica (ligera)", tp(0), tp(1))] };
   }
   // Competencias B y C: se mantiene la carga de fondo hasta 4 días antes.
   if (ctx.comp.prioridad !== "A" && dia < 5 && d >= 4) {
@@ -377,7 +401,7 @@ function diaTaper(ctx: Contexto, fecha: string): { sesiones: Sesion[]; esCompete
   const am = d >= 4
     ? ses2("AM", "Fuerza de bajo volumen", ["Sentadilla", `2×2 con ${cargaKg(ctx.ev.rm.sentadilla, 0.8)} kg (80%), rápida`], ["Saltos", "3×3 máximos"])
     : ses2("AM", "Movilidad", ["Movilidad", "20'"]);
-  const pm = ses2("PM", "Técnica (volumen reducido)", [t[0].nombre, t[0].descripcion], ["Rounds cortos", `${c.rounds} × ${fmt(Math.round(c.duracionRoundSeg / 2))} a ritmo de competencia`]);
+  const pm = ses2("PM", "Técnica (volumen reducido)", tp(d), ["Rounds cortos", `${c.rounds} × ${fmt(Math.round(c.duracionRoundSeg / 2))} a ritmo de competencia`]);
   return { sesiones: [am, pm] };
 }
 

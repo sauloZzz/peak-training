@@ -94,6 +94,13 @@ Ejemplo: 15 semanas = 3 de adaptación + 2 mesociclos generales + el específico
   - Taper: sparring liviano de timing
 - **Domingo**: descanso.
 
+### Contenido técnico de las tardes 🟡 (`src/disciplinas/`, rotación en `src/motor/plan.ts`)
+
+- Cada disciplina tiene un banco de drills por fase, más **fundamentos** para adaptación, preparación general y descarga (si no los tiene, se usan los de acumulación).
+- Cada tarde usa dos drills. El primero avanza un puesto por día y cinco por semana; el segundo está unos puestos más adelante en el banco. Así ninguna tarde repite pareja en la semana y el mismo día cambia de una semana a la siguiente.
+- Los bancos se ordenan alternando enfoques (patadas, distancia, contraataque, combinaciones, táctica) para que una tarde mezcle cosas distintas.
+- Los drills marcados `propuesta: true` en el código están pendientes de validar.
+
 ## 7. Torneo ✅
 
 - En TKD se pelean 4–6 combates en un día. La meta es **recuperarse entre combates**, no solo aguantar 3 rounds.
@@ -114,7 +121,8 @@ Ejemplo: 15 semanas = 3 de adaptación + 2 mesociclos generales + el específico
 - [ ] Varias competencias en el calendario (competir mes a mes dentro del mismo período).
 - [ ] Guardar el historial de evaluaciones para ver el progreso entre mesociclos.
 - [ ] Registro diario (pulso, RPE, peso, sueño) y ajuste automático de la carga.
-- [ ] Más drills por fase para que las tardes no se repitan.
+- [x] Más drills por fase para que las tardes no se repitan (TKD: 8 de fundamentos, 8 de acumulación, 8 de intensificación, 6 de realización y 4 de taper).
+- [ ] Validar los drills de TKD marcados como `propuesta`.
 - [ ] Perfiles de boxeo, kickboxing y MMA validados por alguien de cada disciplina.
 - [ ] Clima (calor y humedad) además de la altitud.
 - [ ] Capa de IA: personalizar drills y explicar el porqué de cada sesión dentro de estas reglas.

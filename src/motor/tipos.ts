@@ -35,6 +35,8 @@ export interface PruebaEspecifica {
 export interface Drill {
   nombre: string;
   descripcion: string;
+  /** Contenido propuesto que aún no valida alguien con experiencia en la disciplina. */
+  propuesta?: boolean;
 }
 
 export interface PerfilDisciplina {
@@ -45,8 +47,13 @@ export interface PerfilDisciplina {
   prueba: PruebaEspecifica;
   /** Categorías de peso (límite superior en kg; null = categoría abierta "+"). */
   categorias: Record<Sexo, (number | null)[]>;
-  /** Contenido técnico-táctico por fase. */
+  /**
+   * Contenido técnico-táctico por fase. Cada lista se recorre en rotación (cambia cada día y cada semana),
+   * así que conviene ordenarla alternando enfoques: dos drills seguidos se hacen en la misma tarde.
+   */
   tecnica: Record<FaseContenido, Drill[]>;
+  /** Fundamentos para adaptación, preparación general y descarga. Si falta, se usa el contenido de acumulación. */
+  fundamentos?: Drill[];
   /** Variantes de sparring del sábado por fase. */
   sparring: Record<FaseContenido, Drill>;
   /** Estilos de rival a buscar para la rotación de sparring. */

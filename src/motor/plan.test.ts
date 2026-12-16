@@ -153,6 +153,25 @@ describe("plan desde la fecha de inicio", () => {
     ]);
   });
 
+  it("las tardes de técnica no se repiten de una semana a la siguiente", () => {
+    const p = generarPlan(atleta, ev, { ...comp, fecha: "2027-03-28" }, taekwondo, "2026-12-14");
+    const tardes = (s: (typeof p.semanas)[number]) =>
+      s.dias.slice(0, 5).map((d) => d.sesiones.find((x) => x.momento === "PM")?.bloques.map((b) => b.nombre).join(" + "));
+    const generales = p.semanas.filter((s) => s.fase === "general");
+    for (let i = 1; i < generales.length; i++) {
+      tardes(generales[i]).forEach((t, d) => expect(t).not.toBe(tardes(generales[i - 1])[d]));
+    }
+    // en un mesociclo general se usa todo el banco de fundamentos
+    const usados = new Set(generales.slice(0, 3).flatMap((s) => s.dias.flatMap((d) => d.sesiones.flatMap((x) => x.bloques.map((b) => b.nombre)))));
+    for (const f of taekwondo.fundamentos ?? []) expect(usados).toContain(f.nombre);
+  });
+
+  it("sin fundamentos propios, la preparación general usa el contenido de acumulación", () => {
+    const p = generarPlan(atleta, ev, { ...comp, fecha: "2027-03-28" }, { ...taekwondo, fundamentos: undefined }, "2026-12-14");
+    const lunes = p.semanas.find((s) => s.fase === "general")!.dias[0].sesiones[1].bloques[0].nombre;
+    expect(taekwondo.tecnica.acumulacion.map((d) => d.nombre)).toContain(lunes);
+  });
+
   it("rechaza una competencia anterior a la fecha de inicio", () => {
     expect(() => generarPlan(atleta, ev, comp, taekwondo, "2027-02-10")).toThrow();
   });
