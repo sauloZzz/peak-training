@@ -3,14 +3,14 @@ import { estructurarSemanas, generarPlan } from "./plan";
 import { evaluarPeso } from "./peso";
 import { calcularMetricas } from "./evaluacion";
 import { avisosAltitud } from "./ambiente";
-import { diasEntre } from "./fechas";
+import { diasEntre, edadDeportiva } from "./fechas";
 import { taekwondo } from "../disciplinas/taekwondo";
 import { boxeo } from "../disciplinas/boxeo";
 import type { Atleta, Competencia, Evaluacion } from "./tipos";
 
 const atleta: Atleta = {
-  nombre: "Prueba", sexo: "M", edad: 22, nivel: "competidor",
-  disciplinaId: "taekwondo", ciudad: "Montería", altitudM: 18,
+  nombre: "Prueba", sexo: "M", fechaNacimiento: "2005-03-18", nivel: "competidor",
+  disciplinaId: "taekwondo", municipio: "23001", ciudad: "Montería", altitudM: 18,
 };
 
 const ev: Evaluacion = {
@@ -26,7 +26,7 @@ const ev: Evaluacion = {
 
 const comp: Competencia = {
   nombre: "Abierto de Bogotá", fecha: "2027-01-31", prioridad: "A", formatoId: "torneo",
-  ciudad: "Bogotá", altitudM: 2640, categoriaKg: 68, pesaje: "dia_anterior",
+  municipio: "11001", ciudad: "Bogotá", altitudM: 2640, categoriaKg: 68, pesaje: "dia_anterior",
 };
 
 describe("métricas", () => {
@@ -174,5 +174,16 @@ describe("plan desde la fecha de inicio", () => {
 
   it("rechaza una competencia anterior a la fecha de inicio", () => {
     expect(() => generarPlan(atleta, ev, comp, taekwondo, "2027-02-10")).toThrow();
+  });
+});
+
+describe("edad deportiva", () => {
+  it("se cuenta por año, no por día de cumpleaños", () => {
+    expect(edadDeportiva("2005-03-18", 2026)).toBe(21);
+    expect(edadDeportiva("2005-03-18", 2027)).toBe(22);
+    expect(edadDeportiva("2005-12-31", 2027)).toBe(22);
+  });
+  it("sin fecha no hay edad", () => {
+    expect(edadDeportiva("", 2027)).toBeNull();
   });
 });

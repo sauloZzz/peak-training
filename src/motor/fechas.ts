@@ -45,3 +45,13 @@ export function fechaLegible(iso: string): string {
   const [a, m, d] = iso.split("-");
   return `${d}/${m}/${a}`;
 }
+
+/**
+ * Edad deportiva: la que se cumple en el año indicado, sin importar el día del cumpleaños.
+ * Quien nació el 18/03/2005 tiene 22 años durante todo 2027. Así se asignan las categorías de edad en competencia.
+ */
+export function edadDeportiva(fechaNacimiento: string, anio: number): number | null {
+  const nacido = Number(fechaNacimiento.slice(0, 4));
+  if (!fechaNacimiento || !Number.isFinite(nacido) || nacido <= 0) return null;
+  return anio - nacido;
+}

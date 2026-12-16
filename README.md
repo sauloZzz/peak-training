@@ -10,12 +10,15 @@ npm run dev      # desarrollo
 npm test         # pruebas del motor
 npm run build    # compila la PWA en dist/
 npm run preview  # sirve la versión compilada
+npm run build:vista  # vista previa autocontenida (sin service worker) para publicarla como artifact
 ```
 
 ## Estructura
 
 - `src/motor/`: el motor común a todas las disciplinas (evaluación, peso, altitud, generación del plan).
 - `src/disciplinas/`: un perfil por disciplina (formato de combate, prueba, categorías, contenido técnico).
+- `src/ubicacion/`: departamentos y municipios de Colombia con su altitud.
+- `src/ejercicios/`: la biblioteca de ejercicios con vista previa animada y la forma en que se enlazan a los bloques del plan.
 - `src/ui/`: la interfaz.
 - `docs/reglas-motor.md`: las reglas con las que decide el motor. Empieza por aquí.
 

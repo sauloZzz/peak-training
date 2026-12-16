@@ -46,9 +46,14 @@ Umbrales 🟡: índice de fatiga > 25% → se prioriza la resistencia específic
 - Si no se llega sano, la app lo dice y sugiere otra categoría u otra competencia.
 - Con pesaje el mismo día: llegar en peso sin deshidratarse.
 
+## Edad deportiva
+
+- Se pide la fecha de nacimiento y la edad se cuenta **por año**, como en las categorías de competencia: quien nació el 18/03/2005 tiene 22 años durante todo 2027 (`edadDeportiva` en `src/motor/fechas.ts`).
+- Por ahora solo se muestra; aún no cambia el plan.
+
 ## 4. Altitud ✅ (`src/motor/ambiente.ts`)
 
-- Se registra la altitud de dónde entrenas y de dónde compites.
+- Se registra la altitud de dónde entrenas y de dónde compites. Por ahora solo Colombia: se elige departamento y municipio (o se usa la ubicación del teléfono) y la altitud sale de la cabecera municipal (`src/ubicacion/`, error típico ±50 m).
 - Diferencia ≥ 1500 m (por ejemplo, Montería → Bogotá): alerta. Llegar < 24 h antes o con ≥ 2 semanas; evitar llegar 3–7 días antes.
 - Diferencia ≥ 800 m: aviso, y se refuerza la base aeróbica.
 - Competir más abajo de donde vives: ventaja.

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 
 // Guarda el estado en el dispositivo (localStorage). Sin cuentas ni servidor por ahora.
-export function usePersistente<T>(clave: string, inicial: T) {
+// `migrar` adapta lo guardado por versiones anteriores de la app al formato actual.
+export function usePersistente<T>(clave: string, inicial: T, migrar: (v: T) => T = (v) => v) {
   const [valor, setValor] = useState<T>(() => {
     try {
       const guardado = localStorage.getItem(clave);
-      return guardado ? { ...inicial, ...JSON.parse(guardado) } : inicial;
+      return guardado ? migrar({ ...inicial, ...JSON.parse(guardado) }) : inicial;
     } catch {
       return inicial;
     }

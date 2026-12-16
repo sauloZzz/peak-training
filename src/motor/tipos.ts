@@ -65,9 +65,12 @@ export interface PerfilDisciplina {
 export interface Atleta {
   nombre: string;
   sexo: Sexo;
-  edad: number;
+  /** ISO yyyy-mm-dd ("" si aún no se ha indicado). La edad se cuenta por año: ver `edadDeportiva`. */
+  fechaNacimiento: string;
   nivel: Nivel;
   disciplinaId: string;
+  /** Código DANE del municipio donde entrena. `ciudad` y `altitudM` se derivan de él. */
+  municipio: string;
   ciudad: string;
   altitudM: number;
 }
@@ -94,6 +97,8 @@ export interface Competencia {
   fecha: string; // ISO
   prioridad: Prioridad;
   formatoId: string;
+  /** Código DANE del municipio de la competencia. `ciudad` y `altitudM` se derivan de él. */
+  municipio: string;
   ciudad: string;
   altitudM: number;
   categoriaKg: number | null;
