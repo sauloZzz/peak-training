@@ -7,24 +7,35 @@ export type Prioridad = "A" | "B" | "C";
 export type TipoPesaje = "dia_anterior" | "mismo_dia";
 /** Implementos para el entrenamiento diario (el 1RM se mide aparte, con barra en un gimnasio). */
 export type Equipo =
-  | "barra" | "barraHex" | "discos" | "microdiscos" | "mancuernas" | "pesaRusa"
-  | "rack" | "bancoPress" | "banco" | "bancoAjustable" | "dominadas" | "cajon" | "poleas" | "smith" | "bandas";
+  | "barra" | "barraHex" | "barraRecta" | "discos" | "discosEstandar"
+  | "mancuernas" | "mancuernasArmables" | "mancuernasSelector" | "pesaRusa"
+  | "rack" | "soportes" | "bancoPress" | "banco" | "bancoAjustable" | "dominadas" | "dominadasPuerta" | "paralelas" | "cajon"
+  | "poleas" | "smith" | "bandas" | "trx" | "chaleco";
+
+export type Banda = "ligera" | "media" | "fuerte" | "extra";
 
 /** Pesos concretos del equipo, para calcular cargas que se puedan montar. */
 export interface Cargas {
-  /** Barra olímpica: 20 kg (masculina) o 15 kg (femenina / técnica). */
-  barraKg: number;
-  /** Discos olímpicos disponibles (kg). */
-  discos: number[];
-  /** Mancuerna más pesada del rango medio (de 2,5 en 2,5 kg). */
-  mancuernasMaxKg: number;
-  /** Hay mancuernas ligeras de 1 a 5 kg. */
-  mancuernasLigeras: boolean;
-  /** Pesa rusa más pesada. */
-  pesaRusaKg: number;
+  /** Barras olímpicas disponibles: 20 kg (masculina) y/o 15 kg (femenina o técnica). */
+  barrasOlimpicas: number[];
+  /** Discos olímpicos (50 mm) disponibles, fraccionales incluidos. */
+  discosOlimpicos: number[];
   barraHexKg: number;
   /** Peso de la barra vacía de la Smith (varía según la marca). */
   smithKg: number;
+  barraRectaKg: number;
+  /** Discos estándar (25–28 mm): barra recta y mancuernas armables. */
+  discosEstandar: number[];
+  /** Pares de mancuernas fijas disponibles (kg de cada una). */
+  mancuernasFijas: number[];
+  /** Barra corta de la mancuerna armable, sin discos. */
+  armableBarraKg: number;
+  /** Total de discos del kit de mancuernas armables. */
+  armableKitKg: number;
+  selectorModelo: "2-24" | "4-32" | "4-40";
+  pesasRusas: number[];
+  bandas: Banda[];
+  chalecoKg: number[];
 }
 
 /** Cómo es un combate en la disciplina (puede variar por formato: amateur/pro). */

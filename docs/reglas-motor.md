@@ -61,18 +61,23 @@ Umbrales 🟡: índice de fatiga > 25% → se prioriza la resistencia específic
 ## Equipo disponible (`src/motor/equipo.ts`)
 
 - El 1RM se mide siempre con barra olímpica en un gimnasio. El equipo marcado solo cambia los ejercicios del día a día.
-- Se registran los pesos reales: barra olímpica de 20 kg (masculina) o 15 kg (femenina/técnica), barra hexagonal (20–25 kg), barra vacía de la Smith (10–20 kg), discos olímpicos disponibles (1,25 a 25 kg), discos fraccionales (0,25 a 1 kg), mancuernas (ligeras de 1 a 5 kg y de 2,5 en 2,5 kg hasta la más pesada) y la pesa rusa más pesada.
-- Carga con barra: la más cercana al % del RM que se puede montar con esos discos (se asumen pares suficientes), con el desglose por lado. Con discos fraccionales la carga sube de 0,5 en 0,5 kg.
-- Cada ejercicio pasa a la mejor variante posible, en este orden:
-  - Sentadilla: barra con rack → Smith → frontal (barra sin rack) → mancuernas → pesa rusa (goblet) → búlgara.
-  - Press de banca: barra con banco de press, o banco plano dentro del rack → Smith con banco → mancuernas (en banco o en el suelo) → press de suelo con barra → flexiones.
+- Todo se marca con fichas, con los pesos que hay de verdad:
+  - Barras olímpicas de 20 kg (masculina) y/o 15 kg (femenina o técnica); barra hexagonal (20–25 kg); Smith (barra vacía de 10–20 kg). Usan **discos olímpicos (50 mm)**: 1,25 a 25 kg y fraccionales de 0,25 a 1 kg.
+  - Barra recta estándar de casa (6–10 kg) y mancuernas armables (barra corta de 1,5–2,5 kg y kit de 20, 30 o 50 kg). Usan **discos estándar (25–28 mm)**: 1,25 a 20 kg.
+  - Mancuernas fijas por pares (ligeras de 1 a 5 kg; de 2,5 en 2,5 hasta 30 kg y pesadas hasta 50 kg); mancuernas de selector (modelos de 2 a 24, 4 a 32 o 4 a 40 kg, de 2 en 2); pesas rusas de 8 a 32 kg.
+  - Rack o soportes de sentadilla, banco de press con soporte, banco plano o ajustable, estación de dominadas o barra de puerta, paralelas bajas, cajón, poleas, bandas por tensión, TRX y chaleco lastrado.
+- **Carga con barra:** se prueba cada barra disponible con sus discos (se asumen pares suficientes) y se usa la que más se acerca al % del RM, con el desglose por lado. Dentro de ±0,5 kg se prefiere el montaje con menos discos; en empate, la barra de 20 kg.
+- **Mancuernas:** se reúnen todas las que existen (fijas, de selector y armables con los discos estándar, sin pasar del kit: cada mancuerna lleva como mucho un cuarto del kit por lado) y se elige la más cercana. La carga sale del RM con barra (suma de las dos ≈ 60% en sentadilla, 70% en peso muerto y 80% en press). Si ni la más pesada llega, se suman 3 repeticiones y bajada lenta.
+- Orden de reemplazo:
+  - Sentadilla: barra con rack o soportes → Smith → frontal (barra sin rack) → mancuernas → pesa rusa (goblet) → búlgara (con chaleco si lo hay).
+  - Press de banca: barra con banco de press, o banco dentro del rack → Smith con banco → mancuernas (en banco o en el suelo) → press de suelo con barra → flexiones (con chaleco si lo hay).
   - Peso muerto: barra → barra hexagonal → mancuernas → pesa rusa → a una pierna.
-  - Dominadas: barra fija → jalón en polea → remo invertido. Remo: barra → mancuerna → polea → banda → invertido.
+  - Dominadas: barra fija o de puerta (con chaleco si haces más de 10; asistidas con banda fuerte si no llegas a 5) → jalón en polea → TRX → remo invertido.
+  - Remo: barra → mancuerna → polea → TRX → banda → remo invertido (paralelas o mesa).
   - Cargadas: barra → saltos con barra hexagonal (25% del RM de sentadilla) → cargada con mancuerna → swing → saltos verticales.
-  - Core antirrotación: press Pallof en polea → con banda → plancha lateral.
-- Con mancuernas, la carga sale del RM con barra (suma de las dos ≈ 60% en sentadilla, 70% en peso muerto y 80% en press) y se redondea a una mancuerna que exista. Si ni la más pesada llega, se suman repeticiones y bajada lenta.
-- Fuera de la barra olímpica, la carga se ajusta además por repeticiones en reserva: 4 al 60–65%, 2–3 al 70–75%, 2 al ~80%, 1–2 al 85%.
-- La barra Z y la barra corta no cambian ningún ejercicio del plan, por eso no están en la lista.
+  - Core antirrotación: press Pallof en polea → con banda ligera o media → plancha lateral.
+- Fuera de la barra, la carga se ajusta además por repeticiones en reserva: 4 al 60–65%, 2–3 al 70–75%, 2 al ~80%, 1–2 al 85%.
+- Pendiente: la cantidad de discos de cada peso (hoy se asumen pares suficientes) y la barra Z y la barra corta, que no cambian ningún ejercicio del plan.
 
 ## 4. Altitud ✅ (`src/motor/ambiente.ts`)
 

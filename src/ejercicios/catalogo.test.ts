@@ -40,6 +40,8 @@ describe("ejercicios en el texto del plan", () => {
     ["gimnasio completo", TODO_EL_EQUIPO],
     ["mancuernas", ["mancuernas", "bandas"]],
     ["gimnasio de barrio con Smith y poleas", ["smith", "discos", "banco", "poleas", "barraHex"]],
+    ["gimnasio en casa", ["barraRecta", "discosEstandar", "soportes", "bancoAjustable", "mancuernasArmables", "dominadasPuerta", "bandas", "pesaRusa"]],
+    ["TRX y chaleco", ["trx", "chaleco", "paralelas"]],
     ["sin equipo", []],
   ] as const)("casi todos los bloques de gimnasio tienen vista previa (%s)", (_, equipo) => {
     const atleta: Atleta = { nombre: "", sexo: "M", fechaNacimiento: "2005-03-18", estaturaCm: 178, nivel: "competidor", disciplinaId: "taekwondo", municipio: "23001", ciudad: "Montería", altitudM: 16, equipo: [...equipo], cargas: CARGAS_INICIALES };

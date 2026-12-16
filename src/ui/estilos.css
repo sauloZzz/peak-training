@@ -260,15 +260,22 @@ button.bloque-principal:active { background: var(--tarjeta-2); }
 .equipo .texto strong { font-size: 0.98rem; }
 .recomendado { color: var(--ok); font-weight: 600; font-size: 0.85rem; }
 
-.ajustes { padding: 0 12px 12px 50px; display: flex; flex-direction: column; gap: 10px; }
-.ajuste { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: var(--suave); }
-.ajuste select { height: 44px; background-color: var(--tarjeta-2); }
-.ajuste.en-linea { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; color: var(--texto); font-size: 0.88rem; }
-.ajuste.en-linea input { width: 22px; height: 22px; accent-color: var(--rojo); flex: none; }
+.ajustes { padding: 0 12px 14px 50px; display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 420px) { .ajustes { padding-left: 12px; } }
+.ajuste { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ajuste legend { font-size: 0.8rem; color: var(--suave); padding: 0; margin-bottom: 6px; }
 .ajuste-nota { margin: -4px 0 0; font-size: 0.78rem; color: var(--suave); }
 .chips-sel { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips-sel button { min-width: 48px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta-2); color: var(--suave); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chips-sel button {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 52px; min-height: 40px; padding: 0 11px; justify-content: center;
+  border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta-2); color: var(--suave); font-weight: 600; font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.chips-sel button .icono { width: 14px; height: 14px; stroke-width: 3; display: none; }
 .chips-sel button.activo { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.chips-sel button.activo .icono { display: block; }
+.atajos { display: flex; flex-wrap: wrap; gap: 8px; }
+.atajos button { background: none; border: 0; color: #fca5a5; font-weight: 600; font-size: 0.85rem; min-height: 40px; padding: 0 2px; }
 
 .reemplazos { list-style: none; margin: 0; padding: 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
 .reemplazos li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; font-size: 0.92rem; }

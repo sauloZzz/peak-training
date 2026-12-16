@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { estructurarSemanas, generarPlan } from "./plan";
-import { CARGAS_INICIALES, elegirMancuerna, montarBarra, TODO_EL_EQUIPO, variantes } from "./equipo";
+import { CARGAS_INICIALES, elegirMancuerna, migrarEquipo, montarBarra, TODO_EL_EQUIPO, variantes } from "./equipo";
 import { avisoEstatura, evaluarPeso } from "./peso";
 import { calcularMetricas } from "./evaluacion";
 import { avisosAltitud } from "./ambiente";
@@ -148,9 +148,9 @@ describe("plan desde la fecha de inicio", () => {
     const generales = p.semanas.filter((s) => s.fase === "general").slice(0, 3);
     const sentadilla = generales.map((s) => s.dias[0].sesiones[0].bloques[0].detalle);
     expect(sentadilla).toEqual([
-      "4×10 con 78 kg (por lado: 25 + 2,5 + 1,25 + 0,25) · 65%",
-      "4×8 con 84 kg (por lado: 25 + 5 + 1,25 + 0,75) · 70%",
-      "4×6 con 90 kg (por lado: 25 + 10) · 75%",
+      "4×10 con 77,5 kg (barra de 20 kg; por lado: 25 + 2,5 + 1,25) · 65%",
+      "4×8 con 85 kg (barra de 20 kg; por lado: 25 + 5 + 2,5) · 70%",
+      "4×6 con 90 kg (barra de 20 kg; por lado: 25 + 10) · 75%",
     ]);
   });
 
@@ -196,7 +196,7 @@ describe("equipo disponible", () => {
 
   it("con barra, las cargas salen exactas del RM", () => {
     expect(variantes(TODO_EL_EQUIPO, CARGAS_INICIALES, ev.rm).pesoMuerto(4, 5, 0.75))
-      .toEqual(["Peso muerto", "4×5 con 112,5 kg (por lado: 25 + 20 + 1,25) · 75%"]);
+      .toEqual(["Peso muerto", "4×5 con 112,5 kg (barra de 20 kg; por lado: 25 + 20 + 1,25) · 75%"]);
   });
   it("sin barra, el peso muerto se hace con mancuernas y una carga aproximada", () => {
     const [nombre, detalle] = variantes(["mancuernas"], CARGAS_INICIALES, ev.rm).pesoMuerto(4, 5, 0.75);
@@ -215,15 +215,36 @@ describe("equipo disponible", () => {
     expect(texto).toMatch(/Sentadilla búlgara \+ salto 3×\(5 por pierna/);
   });
   it("monta la barra con los discos que hay", () => {
-    expect(montarBarra(92, 20, [25, 20, 15, 10, 5, 2.5, 1.25])).toEqual({ totalKg: 92.5, porLado: [25, 10, 1.25] });
-    expect(montarBarra(92, 20, [20, 5])).toEqual({ totalKg: 90, porLado: [20, 5, 5, 5] });
+    expect(montarBarra(92, 20, [25, 20, 15, 10, 5, 2.5, 1.25])).toEqual({ barraKg: 20, totalKg: 92.5, porLado: [25, 10, 1.25] });
+    expect(montarBarra(92, 20, [20, 5])).toEqual({ barraKg: 20, totalKg: 90, porLado: [20, 5, 5, 5] });
     expect(montarBarra(91.1, 20, [25, 20, 10, 5, 2.5, 1.25, 1, 0.75, 0.5, 0.25]).totalKg).toBe(91);
     expect(montarBarra(12, 15, [25]).totalKg).toBe(15); // nunca menos que la barra
   });
   it("elige la mancuerna que existe", () => {
-    expect(elegirMancuerna(13.9, CARGAS_INICIALES)).toEqual({ kg: 15, corta: false });
-    expect(elegirMancuerna(3.2, CARGAS_INICIALES)).toEqual({ kg: 3, corta: false });
-    expect(elegirMancuerna(3.2, { ...CARGAS_INICIALES, mancuernasLigeras: false })).toEqual({ kg: 2.5, corta: false });
+    expect(elegirMancuerna(13.9, ["mancuernas"], CARGAS_INICIALES)?.kg).toBe(15);
+    expect(elegirMancuerna(3.2, ["mancuernas"], CARGAS_INICIALES)?.kg).toBe(3);
+    expect(elegirMancuerna(3.2, ["mancuernas"], { ...CARGAS_INICIALES, mancuernasFijas: [2.5, 5, 7.5] })?.kg).toBe(2.5);
+    expect(elegirMancuerna(17, ["mancuernasSelector"], { ...CARGAS_INICIALES, selectorModelo: "2-24" })?.como).toBe("mancuernas de selector en 16 kg");
+  });
+  it("arma las mancuernas con los discos estándar y el kit que hay", () => {
+    const c = { ...CARGAS_INICIALES, armableBarraKg: 2, armableKitKg: 30, discosEstandar: [5, 2.5, 1.25] };
+    expect(elegirMancuerna(12, ["mancuernasArmables", "discosEstandar"], c)).toMatchObject({ kg: 12, como: "mancuernas armables de 12 kg (por lado: 5)" });
+    // Kit de 30 kg: como mucho 7,5 kg por lado en cada mancuerna → 17 kg
+    expect(elegirMancuerna(25, ["mancuernasArmables", "discosEstandar"], c)).toMatchObject({ kg: 17, corta: true });
+    expect(elegirMancuerna(12, ["mancuernasArmables"], c)).toBeUndefined(); // sin discos estándar no se arman
+  });
+  it("con dos barras olímpicas, usa la que mejor se acerca a la carga", () => {
+    expect(variantes(["barra", "discos", "rack"], { ...CARGAS_INICIALES, discosOlimpicos: [20, 10, 5] }, ev.rm).sentadilla(3, 5, 0.5)[1]).toMatch(/^3×5 con 60 kg \(barra de 20 kg/);
+    expect(variantes(["barra", "discos", "rack"], { ...CARGAS_INICIALES, discosOlimpicos: [20, 10, 5] }, ev.rm).sentadilla(3, 5, 0.46)[1]).toMatch(/^3×5 con 55 kg \(barra de 15 kg/);
+  });
+  it("migra el equipo guardado por la versión anterior", () => {
+    const { equipo, cargas } = migrarEquipo(["barra", "discos", "microdiscos", "mancuernas"], { barraKg: 15, discos: [20, 10], mancuernasMaxKg: 12.5, mancuernasLigeras: false, pesaRusaKg: 16 });
+    expect(equipo).toEqual(["barra", "discos", "mancuernas"]);
+    expect(cargas.barrasOlimpicas).toEqual([15]);
+    expect(cargas.discosOlimpicos).toEqual([20, 10, 1, 0.75, 0.5, 0.25]);
+    expect(cargas.mancuernasFijas).toEqual([2.5, 5, 7.5, 10, 12.5]);
+    expect(cargas.pesasRusas).toEqual([16]);
+    expect("barraKg" in cargas).toBe(false);
   });
   it("con todo el equipo, el plan no cambia de ejercicios", () => {
     expect(bloques(TODO_EL_EQUIPO).some((b) => b.nombre === "Sentadilla")).toBe(true);

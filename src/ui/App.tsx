@@ -4,7 +4,7 @@ import { diasEntre, edadDeportiva, fechaLegible, hoyIso, lunesDe, sumarDias } fr
 import { generarPlan } from "../motor/plan";
 import type { Atleta, Competencia, Evaluacion, Plan, Sexo } from "../motor/tipos";
 import { municipio, municipioPorNombre, type Municipio } from "../ubicacion";
-import { CARGAS_INICIALES, TODO_EL_EQUIPO } from "../motor/equipo";
+import { CARGAS_INICIALES, migrarEquipo, TODO_EL_EQUIPO } from "../motor/equipo";
 import { usePersistente } from "./almacen";
 import { SelectorEquipo } from "./Equipo";
 import { Icono, type NombreIcono } from "./iconos";
@@ -47,7 +47,7 @@ function migrarLugar<T extends { municipio: string; ciudad: string }>(v: T): T {
 }
 function migrarAtleta(v: Atleta & { edad?: number }): Atleta {
   const { edad: _, ...resto } = v;
-  return migrarLugar(resto);
+  return { ...migrarLugar(resto), ...migrarEquipo(resto.equipo, resto.cargas as Atleta["cargas"] & Record<string, unknown>) };
 }
 
 export function App() {

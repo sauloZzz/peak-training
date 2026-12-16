@@ -127,7 +127,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Baja controlado sin girar el tronco.",
     ],
     errores: ["Tirar con impulso del cuerpo.", "Encoger los hombros hacia las orejas."],
-    patrones: [/\bremo\b(?! invertido)/i],
+    patrones: [/\bremo\b(?! invertido| en trx)/i],
     animacion: {
       ms: 900, carga: "mancuernas",
       poses: [
@@ -490,9 +490,10 @@ export const EJERCICIOS: Ejercicio[] = [
       "Cuerpo recto de los talones a la cabeza, glúteos apretados.",
       "Tira hasta llevar el pecho al borde, juntando las escápulas.",
       "Baja controlado. Más difícil: pies más adelante o elevados.",
+      "Con TRX o paralelas bajas es el mismo movimiento: cuanto más horizontal el cuerpo, más difícil.",
     ],
     errores: ["Dejar caer la cadera.", "Tirar con el cuello hacia delante."],
-    patrones: [/remo invertido/i],
+    patrones: [/remo invertido|remo en trx/i],
     animacion: {
       ms: 1000, escena: ["mesa"],
       poses: [
