@@ -31,6 +31,9 @@ export const MEDIOS: Record<string, Medios> = {
   "peso-muerto-una-pierna": { fotos: ["peso-muerto-una-pierna/foto.jpg"], video: "peso-muerto-una-pierna/video.mp4", credito: "thenickmurphy · Pixabay (licencia de contenido de Pixabay)" },
   "peso-muerto-mancuernas": { fotos: ["peso-muerto-mancuernas/foto.jpg"], credito: "EnergieFitness · Pixabay (licencia de contenido de Pixabay)" },
   "movilidad": { fotos: ["movilidad/foto.jpg"], video: "movilidad/video.mp4", credito: "Endho, thenickmurphy · Pixabay (licencia de contenido de Pixabay)" },
+  "sentadilla-bulgara": { fotos: ["sentadilla-bulgara/foto.jpg"], video: "sentadilla-bulgara/video.mp4", credito: "u_kxgnw6g0jw · Pixabay (licencia de contenido de Pixabay)" },
+  "remo-invertido": { fotos: ["remo-invertido/foto.jpg"], video: "remo-invertido/video.mp4", credito: "Valsanfox, tixonov_valentin · Pixabay (licencia de contenido de Pixabay)" },
+  "pliometria": { fotos: ["pliometria/foto.jpg"], credito: "Pexels · Pixabay (licencia de contenido de Pixabay)" },
 };
 
 /** Ruta pública de un archivo de medios, respetando la base de la app (GitHub Pages vive en /peak-training/). */
