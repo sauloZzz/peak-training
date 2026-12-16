@@ -13,6 +13,11 @@ npm run preview  # sirve la versión compilada
 npm run build:vista  # vista previa autocontenida (sin service worker) para publicarla como artifact
 ```
 
+## Publicación
+
+Cada vez que se sube algo a `main`, `.github/workflows/pages.yml` corre las pruebas, compila y publica la app en GitHub Pages
+(`https://<usuario>.github.io/peak-training/`). En el repositorio hay que activar una vez *Settings → Pages → Source: GitHub Actions*.
+
 ## Estructura
 
 - `src/motor/`: el motor común a todas las disciplinas (evaluación, peso, altitud, generación del plan).
