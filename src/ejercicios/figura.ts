@@ -20,7 +20,7 @@ export interface Pose {
 }
 
 export type Carga = "barraEspalda" | "barraManos" | "mancuernas" | "pesa";
-export type Escena = "banco" | "cajon" | "barraFija" | "paleta" | "paletaAlta" | "saco" | "cable";
+export type Escena = "banco" | "cajon" | "barraFija" | "paleta" | "paletaAlta" | "saco" | "cable" | "escalon" | "mesa";
 
 export interface Animacion {
   poses: Pose[];

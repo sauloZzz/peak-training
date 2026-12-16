@@ -82,4 +82,8 @@ export const taekwondo: PerfilDisciplina = {
   },
   estilosRival: ["contragolpeador", "pierna adelantada", "rival más alto", "agresivo de cuerpo a cuerpo", "zurdo / guardia contraria"],
   enfasisFisico: ["Flexibilidad dinámica de cadera e isquiotibiales", "Pliometría unilateral", "Core antirrotación"],
+  tacticaEstatura: {
+    alto: "Aprovecha tu alcance: pierna adelantada para controlar la distancia, patadas a la cabeza y contraataque desde lejos. Evita que te metan al cuerpo a cuerpo.",
+    compacto: "Tus rivales suelen tener más alcance: trabaja el cierre de distancia, el cuerpo a cuerpo (puño, bandal corto, naeryo de cerca) y el contraataque al ataque largo.",
+  },
 };

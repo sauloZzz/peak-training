@@ -51,6 +51,20 @@ Umbrales 🟡: índice de fatiga > 25% → se prioriza la resistencia específic
 - Se pide la fecha de nacimiento y la edad se cuenta **por año**, como en las categorías de competencia: quien nació el 18/03/2005 tiene 22 años durante todo 2027 (`edadDeportiva` en `src/motor/fechas.ts`).
 - Por ahora solo se muestra; aún no cambia el plan.
 
+## Estatura y categoría (propuesta)
+
+- Con la estatura se calcula el IMC que tendrías pesando el límite de tu categoría (`avisoEstatura` en `src/motor/peso.ts`).
+- IMC < 18,5: alerta, la categoría es demasiado ligera para tu estatura.
+- IMC < 20,5: eres alto para la categoría; IMC > 23,5: eres compacto. Cada disciplina dice qué aprovechar en cada caso (`tacticaEstatura`).
+- Umbrales propuestos, pendientes de validar con datos de competidores.
+
+## Equipo disponible (`src/motor/equipo.ts`)
+
+- El 1RM se mide siempre con barra olímpica en un gimnasio. El equipo marcado solo cambia los ejercicios del día a día.
+- Cada ejercicio pasa a la mejor variante posible con lo que hay, en este orden: barra (cargas exactas por % del RM) → mancuernas (carga aproximada desde el RM: suma de las dos mancuernas ≈ 60% en sentadilla, 70% en peso muerto y 80% en press de lo que se haría con barra) → pesa rusa → peso corporal.
+- Fuera de la barra, la carga se ajusta además por repeticiones en reserva: 4 al 60–65%, 2–3 al 70–75%, 2 al ~80%, 1–2 al 85%.
+- Sin rack: sentadilla frontal subiendo la barra con una cargada. Sin banco: press en el suelo. Sin barra de dominadas: remo invertido. Sin cajón: saltos largos.
+
 ## 4. Altitud ✅ (`src/motor/ambiente.ts`)
 
 - Se registra la altitud de dónde entrenas y de dónde compites. Por ahora solo Colombia: se elige departamento y municipio (o se usa la ubicación del teléfono) y la altitud sale de la cabecera municipal (`src/ubicacion/`, error típico ±50 m).

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { estructurarSemanas, generarPlan } from "./plan";
-import { evaluarPeso } from "./peso";
+import { TODO_EL_EQUIPO, variantes } from "./equipo";
+import { avisoEstatura, evaluarPeso } from "./peso";
 import { calcularMetricas } from "./evaluacion";
 import { avisosAltitud } from "./ambiente";
 import { diasEntre, edadDeportiva } from "./fechas";
@@ -9,8 +10,8 @@ import { boxeo } from "../disciplinas/boxeo";
 import type { Atleta, Competencia, Evaluacion } from "./tipos";
 
 const atleta: Atleta = {
-  nombre: "Prueba", sexo: "M", fechaNacimiento: "2005-03-18", nivel: "competidor",
-  disciplinaId: "taekwondo", municipio: "23001", ciudad: "Montería", altitudM: 18,
+  nombre: "Prueba", sexo: "M", fechaNacimiento: "2005-03-18", estaturaCm: 178, nivel: "competidor",
+  disciplinaId: "taekwondo", municipio: "23001", ciudad: "Montería", altitudM: 18, equipo: TODO_EL_EQUIPO,
 };
 
 const ev: Evaluacion = {
@@ -185,5 +186,45 @@ describe("edad deportiva", () => {
   });
   it("sin fecha no hay edad", () => {
     expect(edadDeportiva("", 2027)).toBeNull();
+  });
+});
+
+describe("equipo disponible", () => {
+  const bloques = (equipo: Atleta["equipo"]) =>
+    generarPlan({ ...atleta, equipo }, ev, { ...comp, fecha: "2027-03-28" }, taekwondo, "2027-01-04").semanas
+      .flatMap((s) => s.dias.flatMap((d) => d.sesiones.flatMap((x) => x.bloques)));
+
+  it("con barra, las cargas salen exactas del RM", () => {
+    expect(variantes(TODO_EL_EQUIPO, ev.rm).pesoMuerto(4, 5, 0.75)).toEqual(["Peso muerto", "4×5 con 112.5 kg (75%)"]);
+  });
+  it("sin barra, el peso muerto se hace con mancuernas y una carga aproximada", () => {
+    const [nombre, detalle] = variantes(["mancuernas"], ev.rm).pesoMuerto(4, 5, 0.75);
+    expect(nombre).toBe("Peso muerto con mancuernas");
+    expect(detalle).toMatch(/2 mancuernas de ~40 kg/); // 150 × 75% × 0,7 / 2 ≈ 39 → 40
+  });
+  it("sin rack pero con barra, la sentadilla pasa a frontal", () => {
+    expect(variantes(["barra", "discos"], ev.rm).sentadilla(4, 6, 0.75)[0]).toBe("Sentadilla frontal");
+  });
+  it("sin equipo no aparece ningún ejercicio que lo necesite", () => {
+    const texto = bloques([]).filter((b) => b.nombre !== "1RM").map((b) => `${b.nombre} ${b.detalle}`).join(" | ");
+    expect(texto).not.toMatch(/mancuerna|pesa rusa|thrusters? |cajón|dominadas|con barra|Press de banca|\d+(\.5)? kg \(/i);
+    expect(texto).toMatch(/Sentadilla búlgara/);
+    expect(texto).toMatch(/Sentadilla búlgara \+ salto 3×\(5 por pierna/);
+  });
+  it("con todo el equipo, el plan no cambia de ejercicios", () => {
+    expect(bloques(TODO_EL_EQUIPO).some((b) => b.nombre === "Sentadilla")).toBe(true);
+  });
+});
+
+describe("estatura y categoría", () => {
+  it("avisa si la categoría es demasiado ligera para la estatura", () => {
+    expect(avisoEstatura({ ...atleta, estaturaCm: 190 }, { ...comp, categoriaKg: 58 }, taekwondo)[0].nivel).toBe("alerta");
+  });
+  it("orienta la táctica si eres alto o compacto para la categoría", () => {
+    expect(avisoEstatura({ ...atleta, estaturaCm: 185 }, { ...comp, categoriaKg: 68 }, taekwondo)[0].mensaje).toMatch(/alto para la categoría/);
+    expect(avisoEstatura({ ...atleta, estaturaCm: 165 }, { ...comp, categoriaKg: 68 }, taekwondo)[0].mensaje).toMatch(/compacto/);
+  });
+  it("sin estatura no hay aviso", () => {
+    expect(avisoEstatura({ ...atleta, estaturaCm: 0 }, comp, taekwondo)).toEqual([]);
   });
 });

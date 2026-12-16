@@ -48,4 +48,8 @@ export const boxeo: PerfilDisciplina = {
   },
   estilosRival: ["fajador", "estilista a distancia", "zurdo", "contragolpeador"],
   enfasisFisico: ["Fuerza de tren superior y rotación", "Resistencia de hombros"],
+  tacticaEstatura: {
+    alto: "Aprovecha tu alcance: jab, trabajo a distancia y salidas en ángulo. Evita quedarte en la corta distancia.",
+    compacto: "Tus rivales suelen tener más alcance: presión, cierre de distancia con movimiento de cintura y trabajo al cuerpo en la corta.",
+  },
 };

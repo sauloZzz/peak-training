@@ -1,6 +1,6 @@
 import { diasEntre, fechaLegible, sumarDias } from "./fechas";
 import { redondear } from "./evaluacion";
-import type { Atleta, Aviso, Competencia, Evaluacion } from "./tipos";
+import type { Atleta, Aviso, Competencia, Evaluacion, PerfilDisciplina } from "./tipos";
 
 // Reglas de seguridad para dar el peso.
 export const REGLAS_PESO = {
@@ -77,4 +77,33 @@ export function evaluarPeso(
     };
   }
   return { ...base, kgAPerder, kgPorSemana, aviso };
+}
+
+/**
+ * Estatura frente a la categoría, con el IMC que tendrías pesando el límite de la categoría.
+ * Umbrales propuestos, pendientes de validar con datos de competidores.
+ */
+export const REGLAS_ESTATURA = {
+  /** Por debajo de este IMC la categoría es demasiado ligera para tu estatura (bajo peso según la OMS). */
+  imcMinimo: 18.5,
+  /** Por debajo: alto y largo para la categoría. Por encima del otro: compacto. */
+  imcAlto: 20.5,
+  imcCompacto: 23.5,
+};
+
+export function imc(pesoKg: number, estaturaCm: number): number {
+  return redondear(pesoKg / (estaturaCm / 100) ** 2, 1);
+}
+
+export function avisoEstatura(atleta: Atleta, c: Competencia, disc: PerfilDisciplina): Aviso[] {
+  if (!atleta.estaturaCm || c.categoriaKg == null) return [];
+  const r = REGLAS_ESTATURA;
+  const valor = imc(c.categoriaKg, atleta.estaturaCm);
+  const base = `Con ${atleta.estaturaCm} cm, pesar ${c.categoriaKg} kg es un IMC de ${valor}.`;
+  if (valor < r.imcMinimo) {
+    return [{ nivel: "alerta", tema: "Estatura y categoría", mensaje: `${base} Está por debajo de ${r.imcMinimo}, el mínimo saludable: esta categoría es demasiado ligera para tu estatura. Considera la siguiente.` }];
+  }
+  if (valor < r.imcAlto) return [{ nivel: "ok", tema: "Estatura y categoría", mensaje: `${base} Eres alto para la categoría. ${disc.tacticaEstatura.alto}` }];
+  if (valor > r.imcCompacto) return [{ nivel: "ok", tema: "Estatura y categoría", mensaje: `${base} Eres compacto para la categoría. ${disc.tacticaEstatura.compacto}` }];
+  return [{ nivel: "ok", tema: "Estatura y categoría", mensaje: `${base} Tu estatura es la habitual para la categoría.` }];
 }

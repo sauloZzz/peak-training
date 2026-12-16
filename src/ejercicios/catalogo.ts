@@ -58,7 +58,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Sube empujando el suelo con todo el pie y suelta el aire al final.",
     ],
     errores: ["Rodillas que se van hacia dentro al subir.", "Talones que se despegan del suelo.", "Redondear la zona lumbar abajo."],
-    patrones: [/\bsentadilla\b(?! goblet| con salto)/i],
+    patrones: [/\bsentadilla\b(?! goblet| con salto| frontal| con mancuernas| búlgara)/i],
     animacion: {
       ms: 1100, carga: "barraEspalda",
       poses: [{ t: 5, ...espalda, pc: [0, 0], pl: [0, 0] }, { ...sentado(40), ...espalda }],
@@ -108,14 +108,14 @@ export const EJERCICIOS: Ejercicio[] = [
       "Termina de pie con glúteos apretados, sin echar el cuerpo hacia atrás. Baja con el mismo recorrido.",
     ],
     errores: ["Redondear la espalda.", "Alejar la barra del cuerpo.", "Tirar con los brazos."],
-    patrones: [/peso muerto/i],
+    patrones: [/peso muerto(?! con mancuernas| con pesa| a una pierna)/i],
     animacion: {
       ms: 1200, carga: "barraManos",
       poses: [{ t: 0, bc: [0, 0], bl: [0, 0], pc: [0, 0], pl: [0, 0] }, { t: 68, bc: [0, 0], bl: [0, 0], pc: [55, -65], pl: [50, -60] }],
     },
   },
   {
-    id: "remo", nombre: "Remo con mancuerna o barra", categoria: "Fuerza",
+    id: "remo", nombre: "Remo (barra, mancuerna o banda)", categoria: "Fuerza",
     musculos: ["Dorsales", "Romboides", "Bíceps"],
     pasos: [
       "Inclina el tronco hacia delante con la espalda recta y las rodillas algo flexionadas.",
@@ -124,7 +124,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Baja controlado sin girar el tronco.",
     ],
     errores: ["Tirar con impulso del cuerpo.", "Encoger los hombros hacia las orejas."],
-    patrones: [/\bremo\b/i],
+    patrones: [/\bremo\b(?! invertido)/i],
     animacion: {
       ms: 900, carga: "mancuernas",
       poses: [
@@ -294,7 +294,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Cae suave sobre la punta de los pies y amortigua con las rodillas.",
     ],
     errores: ["Pausar abajo (pierdes el rebote).", "Aterrizar con las piernas rígidas."],
-    patrones: [/sentadillas? con salto|\bsaltos?\b(?! al caj)/i],
+    patrones: [/sentadillas? con salto|\bsaltos?\b(?! al caj| larg)/i],
     animacion: {
       ms: 550,
       poses: [
@@ -339,6 +339,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Sujeta el agarre pegado al esternón, rodillas algo flexionadas.",
       "Estira los brazos al frente sin dejar que el tronco gire hacia el anclaje.",
       "Aguanta 2\" y vuelve. 8–12 por lado.",
+      "Sin banda ni polea: plancha lateral de 30–40\" por lado o plancha tocándote el hombro contrario sin mover la cadera.",
     ],
     errores: ["Girar el tronco o la cadera.", "Contener la respiración."],
     patrones: [/\bcore\b/i],
@@ -381,6 +382,140 @@ export const EJERCICIOS: Ejercicio[] = [
       poses: [
         { t: 30, bc: [-60, 20], bl: [40, 20], pc: [50, -70], pl: [70, -110] },
         { t: 5, bc: [80, 20], bl: [-40, 20], pc: [-8, 0], pl: [75, -110], sube: 12 },
+      ],
+    },
+  },
+  {
+    id: "sentadilla-frontal", nombre: "Sentadilla frontal", categoria: "Fuerza",
+    musculos: ["Cuádriceps", "Glúteos", "Core"],
+    pasos: [
+      "Sin rack: sube la barra del suelo a los hombros con una cargada.",
+      "Barra apoyada delante, sobre los hombros, con los codos altos y apuntando al frente.",
+      "Baja con el tronco lo más vertical posible hasta romper el paralelo.",
+      "Sube empujando con todo el pie sin dejar caer los codos.",
+    ],
+    errores: ["Bajar los codos (la barra se va hacia delante).", "Inclinar el tronco como en la sentadilla trasera."],
+    patrones: [/sentadilla frontal/i],
+    animacion: { ms: 1100, carga: "barraManos", poses: [{ t: 3, ...rack, pc: [0, 0], pl: [0, 0] }, { ...sentado(22), ...rack }] },
+  },
+  {
+    id: "sentadilla-mancuernas", nombre: "Sentadilla con mancuernas", categoria: "Fuerza",
+    musculos: ["Cuádriceps", "Glúteos", "Agarre"],
+    pasos: [
+      "Una mancuerna en cada mano, brazos estirados a los lados del cuerpo.",
+      "Baja como en la sentadilla con barra, pecho alto y rodillas en la dirección de las puntas.",
+      "Las mancuernas bajan rectas por los costados; sube empujando con todo el pie.",
+      "Si las mancuernas se te quedan ligeras, baja más lento (3\") o haz una pausa abajo.",
+    ],
+    errores: ["Redondear la espalda para llegar más abajo.", "Dejar que las mancuernas se vayan hacia delante."],
+    patrones: [/sentadilla con mancuernas/i],
+    animacion: { ms: 1100, carga: "mancuernas", poses: [{ t: 3, bc: [0, 0], bl: [0, 0], pc: [0, 0], pl: [0, 0] }, { ...sentado(32), bc: [0, 0], bl: [0, 0] }] },
+  },
+  {
+    id: "sentadilla-bulgara", nombre: "Sentadilla búlgara", categoria: "Fuerza",
+    musculos: ["Cuádriceps", "Glúteos", "Estabilidad de cadera"],
+    pasos: [
+      "De espaldas a una silla, banco o escalón, apoya encima el empeine del pie de atrás.",
+      "El pie de delante, a un paso largo; el peso, sobre esa pierna.",
+      "Baja recto hasta que la rodilla de atrás casi toque el suelo.",
+      "Sube empujando con el talón de delante. Termina todas las repeticiones y cambia de pierna.",
+    ],
+    errores: ["Pie de delante demasiado cerca: la rodilla se pasa mucho de la punta.", "Empujar con la pierna de atrás."],
+    patrones: [/sentadilla búlgara/i],
+    animacion: {
+      ms: 1000, escena: ["escalon"],
+      poses: [{ t: 2, bc: [10, 20], bl: [-5, 20], pc: [8, -5], pl: [-25, -45] }, { t: 6, bc: [10, 20], bl: [-5, 20], pc: [75, -75], pl: [-25, -89] }],
+    },
+  },
+  {
+    id: "press-mancuernas", nombre: "Press con mancuernas", categoria: "Fuerza",
+    musculos: ["Pectoral", "Tríceps", "Deltoides anterior"],
+    pasos: [
+      "Acostado en un banco (o en el suelo), una mancuerna en cada mano a la altura del pecho.",
+      "Empuja las dos mancuernas hacia arriba hasta estirar los brazos, juntándolas un poco arriba.",
+      "Baja controlado hasta que los codos queden algo por debajo del pecho (en el suelo, hasta que los codos toquen el suelo).",
+      "Con barra y sin banco, el press de suelo se hace igual: el suelo limita el recorrido.",
+    ],
+    errores: ["Dejar caer las mancuernas al bajar.", "Abrir los codos a 90°."],
+    patrones: [/press con mancuernas|press de suelo/i],
+    animacion: {
+      ms: 1100, carga: "mancuernas", escena: ["banco"],
+      poses: [
+        { t: -90, x: 60, y: 69, bc: [180, 0], bl: [180, 0], pc: [70, -70], pl: [65, -65] },
+        { t: -90, x: 60, y: 69, bc: [-20, 175], bl: [-20, 175], pc: [70, -70], pl: [65, -65] },
+      ],
+    },
+  },
+  {
+    id: "peso-muerto-mancuernas", nombre: "Peso muerto con mancuernas", categoria: "Fuerza",
+    musculos: ["Glúteos", "Isquiotibiales", "Espalda baja", "Agarre"],
+    pasos: [
+      "Una mancuerna en cada mano (o una pesa rusa entre los pies), delante de los muslos.",
+      "Espalda neutra y pecho arriba: baja llevando la cadera atrás, las mancuernas rozando las piernas.",
+      "Baja hasta media tibia o hasta donde mantengas la espalda recta.",
+      "Sube empujando el suelo y llevando la cadera adelante; termina con los glúteos apretados.",
+    ],
+    errores: ["Redondear la espalda al bajar.", "Separar las mancuernas de las piernas."],
+    patrones: [/peso muerto con (mancuernas|pesa)/i],
+    animacion: {
+      ms: 1200, carga: "mancuernas",
+      poses: [{ t: 0, bc: [0, 0], bl: [0, 0], pc: [0, 0], pl: [0, 0] }, { t: 68, bc: [0, 0], bl: [0, 0], pc: [55, -65], pl: [50, -60] }],
+    },
+  },
+  {
+    id: "peso-muerto-una-pierna", nombre: "Peso muerto a una pierna", categoria: "Fuerza",
+    musculos: ["Isquiotibiales", "Glúteos", "Equilibrio"],
+    pasos: [
+      "De pie sobre una pierna, rodilla apenas flexionada.",
+      "Inclina el tronco hacia delante mientras la otra pierna sube estirada hacia atrás, en línea con la espalda.",
+      "Baja hasta que el tronco quede casi paralelo al suelo, con la cadera mirando al suelo (sin abrirla).",
+      "Vuelve apretando el glúteo de la pierna de apoyo. Con mancuerna o pesa en la mano es más difícil.",
+    ],
+    errores: ["Girar la cadera hacia fuera.", "Doblar mucho la rodilla de apoyo."],
+    patrones: [/peso muerto a una pierna/i],
+    animacion: {
+      ms: 1200,
+      poses: [{ t: 0, bc: [5, 10], bl: [-5, 10], pc: [0, 0], pl: [-5, 10] }, { t: 80, bc: [0, 0], bl: [0, 0], pc: [12, -18], pl: [-80, 0] }],
+    },
+  },
+  {
+    id: "remo-invertido", nombre: "Remo invertido", categoria: "Fuerza",
+    musculos: ["Dorsales", "Romboides", "Bíceps", "Core"],
+    pasos: [
+      "Acuéstate boca arriba bajo una mesa firme (o una barra baja) y agarra el borde con los brazos estirados.",
+      "Cuerpo recto de los talones a la cabeza, glúteos apretados.",
+      "Tira hasta llevar el pecho al borde, juntando las escápulas.",
+      "Baja controlado. Más difícil: pies más adelante o elevados.",
+    ],
+    errores: ["Dejar caer la cadera.", "Tirar con el cuello hacia delante."],
+    patrones: [/remo invertido/i],
+    animacion: {
+      ms: 1000, escena: ["mesa"],
+      poses: [
+        { t: 70, x: 45, y: 79.5, bc: [180, 0], bl: [180, 0], pc: [-70, 0], pl: [-68, 0] },
+        { t: 50, x: 45, y: 71.3, bc: [-80, -136], bl: [-80, -136], pc: [-50, 0], pl: [-48, 0] },
+      ],
+    },
+  },
+  {
+    id: "salto-largo", nombre: "Salto largo", categoria: "Potencia",
+    musculos: ["Glúteos", "Cuádriceps", "Isquiotibiales"],
+    pasos: [
+      "Pies a la anchura de la cadera, brazos arriba.",
+      "Baja rápido llevando los brazos atrás y la cadera atrás.",
+      "Salta hacia delante lo más lejos posible lanzando los brazos.",
+      "Cae con los dos pies a la vez, amortiguando con cadera y rodillas, y aguanta la caída 1\".",
+    ],
+    errores: ["Caer con las piernas rígidas.", "Saltar más arriba que adelante."],
+    patrones: [/saltos? largos?/i],
+    animacion: {
+      ms: 520,
+      poses: [
+        { ...de_pie, x: 26 },
+        { t: 50, x: 26, bc: [-80, 0], bl: [-80, 0], pc: [65, -90], pl: [60, -85] },
+        { t: 25, x: 50, bc: [120, 0], bl: [120, 0], pc: [70, -60], pl: [65, -55], sube: 10 },
+        { t: 40, x: 72, bc: [80, 0], bl: [80, 0], pc: [60, -85], pl: [55, -80] },
+        { ...de_pie, x: 72 },
       ],
     },
   },

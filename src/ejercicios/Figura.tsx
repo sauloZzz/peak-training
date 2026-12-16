@@ -84,6 +84,10 @@ function Escena({ tipo, e }: { tipo: NonNullable<Animacion["escena"]>[number]; e
       return <g className="fig-objetivo"><path d="M91 52V60" /><ellipse cx="90" cy="44" rx="3.5" ry="8" /></g>;
     case "saco":
       return <g className="fig-objeto"><path d="M88 0V14" /><rect x="82" y="14" width="13" height="44" rx="5" /></g>;
+    case "escalon":
+      return <g className="fig-objeto"><rect x="10" y="80" width="24" height="12" rx="1.5" /></g>;
+    case "mesa":
+      return <g className="fig-objeto"><path d="M55 50H97M60 50V92M93 50V92" /></g>;
     case "cable":
       return <g className="fig-objeto"><path d="M6 20V92" /><path className="fig-cable" d={linea([6, 40], e.bc[1])} /></g>;
   }

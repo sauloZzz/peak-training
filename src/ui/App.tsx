@@ -4,18 +4,21 @@ import { diasEntre, edadDeportiva, fechaLegible, hoyIso, lunesDe, sumarDias } fr
 import { generarPlan } from "../motor/plan";
 import type { Atleta, Competencia, Evaluacion, Plan, Sexo } from "../motor/tipos";
 import { municipio, municipioPorNombre, type Municipio } from "../ubicacion";
+import { TODO_EL_EQUIPO } from "../motor/equipo";
 import { usePersistente } from "./almacen";
+import { SelectorEquipo } from "./Equipo";
 import { Icono, type NombreIcono } from "./iconos";
 import { SelectorUbicacion } from "./Ubicacion";
 import { VistaPlan } from "./VistaPlan";
 
-const PASOS = ["Perfil", "Evaluación", "Competencia", "Plan"] as const;
+const PASOS = ["Perfil", "Evaluación", "Equipo", "Competencia", "Plan"] as const;
 type Paso = (typeof PASOS)[number];
-const ICONO_PASO: Record<Paso, NombreIcono> = { Perfil: "perfil", Evaluación: "evaluacion", Competencia: "competencia", Plan: "plan" };
+const ICONO_PASO: Record<Paso, NombreIcono> = { Perfil: "perfil", Evaluación: "evaluacion", Equipo: "equipo", Competencia: "competencia", Plan: "plan" };
 
 const ATLETA_INICIAL: Atleta = {
-  nombre: "", sexo: "M", fechaNacimiento: "", nivel: "competidor",
+  nombre: "", sexo: "M", fechaNacimiento: "", estaturaCm: 0, nivel: "competidor",
   disciplinaId: "taekwondo", municipio: "23001", ciudad: "Montería", altitudM: municipio("23001")!.altitudM,
+  equipo: TODO_EL_EQUIPO,
 };
 
 const EVAL_INICIAL: Evaluacion = {
@@ -126,13 +129,16 @@ export function App() {
                 {disciplinas.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}
               </select>
             </Campo>
-            <Campo etiqueta="Nivel">
-              <select value={atleta.nivel} onChange={(e) => setAtleta({ ...atleta, nivel: e.target.value as Atleta["nivel"] })}>
-                <option value="principiante">Principiante</option>
-                <option value="amateur">Amateur</option>
-                <option value="competidor">Competidor</option>
-              </select>
-            </Campo>
+            <div className="fila">
+              <Campo etiqueta="Nivel">
+                <select value={atleta.nivel} onChange={(e) => setAtleta({ ...atleta, nivel: e.target.value as Atleta["nivel"] })}>
+                  <option value="principiante">Principiante</option>
+                  <option value="amateur">Amateur</option>
+                  <option value="competidor">Competidor</option>
+                </select>
+              </Campo>
+              <Num etiqueta="Estatura (cm)" valor={atleta.estaturaCm || undefined} onChange={(v) => setAtleta({ ...atleta, estaturaCm: v || 0 })} />
+            </div>
             <SelectorUbicacion etiqueta="¿Dónde entrenas?" codigo={atleta.municipio} gps onChange={(m) => setAtleta({ ...atleta, ...lugar(m) })} />
             <button className="primario" onClick={siguiente}>Siguiente</button>
           </Tarjeta>
@@ -147,6 +153,7 @@ export function App() {
               <Num etiqueta="% de grasa" valor={ev.grasaPct} onChange={(v) => setEv({ ...ev, grasaPct: v })} />
             </div>
             <h3>Fuerza (1RM)</h3>
+            <p className="ayuda">Mídelo con barra olímpica en un gimnasio. Aunque a diario entrenes con otro equipo, la app usa este dato para calcular tus cargas.</p>
             <div className="fila">
               <Num etiqueta="Sentadilla (kg)" valor={ev.rm.sentadilla} onChange={(v) => setEv({ ...ev, rm: { ...ev.rm, sentadilla: v } })} />
               <Num etiqueta="Peso muerto (kg)" valor={ev.rm.pesoMuerto} onChange={(v) => setEv({ ...ev, rm: { ...ev.rm, pesoMuerto: v } })} />
@@ -166,6 +173,13 @@ export function App() {
                 <Num etiqueta="Pulso tras desc." valor={s.fcTrasDescanso} opcional onChange={(v) => setSerie(i, { fcTrasDescanso: v })} />
               </div>
             ))}
+            <button className="primario" onClick={siguiente}>Siguiente</button>
+          </Tarjeta>
+        )}
+
+        {paso === "Equipo" && (
+          <Tarjeta titulo="¿Con qué entrenas a diario?">
+            <SelectorEquipo equipo={atleta.equipo} rm={ev.rm} onChange={(equipo) => setAtleta({ ...atleta, equipo })} />
             <button className="primario" onClick={siguiente}>Siguiente</button>
           </Tarjeta>
         )}

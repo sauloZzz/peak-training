@@ -1,7 +1,8 @@
 import { avisosAltitud, requiereRefuerzoAerobico } from "./ambiente";
-import { avisosEvaluacion, calcularMetricas, cargaKg, UMBRALES } from "./evaluacion";
+import { avisosEvaluacion, calcularMetricas, UMBRALES } from "./evaluacion";
 import { diasEntre, fechaLegible, indiceDiaSemana, lunesDe, nombreDia, sumarDias } from "./fechas";
-import { evaluarPeso } from "./peso";
+import { variantes } from "./equipo";
+import { avisoEstatura, evaluarPeso } from "./peso";
 import type {
   Atleta, Aviso, Bloque, Competencia, Dia, Drill, Evaluacion, Fase, FaseContenido, FormatoEvento,
   PerfilDisciplina, Plan, Semana, Sesion, TipoMesociclo,
@@ -115,7 +116,7 @@ export function generarPlan(
   const metricas = calcularMetricas(ev);
   const avisos: Aviso[] = [];
   const peso = evaluarPeso(atleta, ev, comp, inicio);
-  avisos.push(peso.aviso, ...avisosAltitud(atleta, comp), ...avisosEvaluacion(metricas));
+  avisos.push(peso.aviso, ...avisoEstatura(atleta, comp, disc), ...avisosAltitud(atleta, comp), ...avisosEvaluacion(metricas));
 
   const lunesInicio = lunesDe(inicio);
   const totalSemanas = diasEntre(lunesInicio, lunesDe(comp.fecha)) / 7 + 1;
@@ -238,63 +239,68 @@ function sesionesNormales(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso =
 }
 
 function gimnasio(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso: number): Sesion {
-  const rm = ctx.ev.rm;
-  const s = (pct: number) => `${cargaKg(rm.sentadilla, pct)} kg`;
-  const pm = (pct: number) => `${cargaKg(rm.pesoMuerto, pct)} kg`;
-  const pb = (pct: number) => `${cargaKg(rm.pressBanca, pct)} kg`;
-  const pctTxt = (pct: number) => `${Math.round(pct * 1000) / 10}%`;
+  const v = variantes(ctx.atleta.equipo, ctx.ev.rm);
   const enfasis = ctx.disc.enfasisFisico;
   const aerobico = ctx.refuerzoAerobico ? "45'" : "30–35'";
   const prog = REGLAS_PLAN.progresionGeneral;
   const g = prog[Math.min(semanaEnMeso, prog.length - 1)];
+  const core: [string, string] = [enfasis[2] ?? "Core", "3 series"];
+  const flex = (t: string): [string, string] => [enfasis[0] ?? "Movilidad", t];
 
   const plantillas: Record<Exclude<Fase, "taper">, Omit<Sesion, "momento">[]> = {
     adaptacion: [
-      ses("Técnica de fuerza", ["Sentadilla", `3×10 con ${s(0.6)} (60%), técnica impecable`], ["Press de banca", `3×10 con ${pb(0.6)} (60%)`], ["Remo con mancuerna", "3×12"], [enfasis[2] ?? "Core", "3 series"]),
-      ses("Base aeróbica", ["Rodaje o bicicleta", `${aerobico} en zona 2 (puedes hablar)`], [enfasis[0] ?? "Movilidad", "15'"]),
-      ses("Técnica de fuerza", ["Peso muerto", `3×8 con ${pm(0.6)} (60%)`], ["Técnica de cargada", "5×3 con barra vacía"], ["Zancadas", "3×10 por pierna"]),
-      ses("Aeróbico por intervalos suaves", ["Carrera", "6×2' a ritmo moderado, 1' caminando"], [enfasis[0] ?? "Movilidad", "10'"]),
-      ses("Circuito general", ["Circuito", "3 vueltas: 10 sentadillas goblet, 10 flexiones, 10 swings con pesa rusa, 200 m de carrera suave"]),
+      ses("Técnica de fuerza", v.sentadilla(3, 10, 0.6, "técnica impecable"), v.pressBanca(3, 10, 0.6), v.remo(3, 12), core),
+      ses("Base aeróbica", ["Rodaje o bicicleta", `${aerobico} en zona 2 (puedes hablar)`], flex("15'")),
+      ses("Técnica de fuerza", v.pesoMuerto(3, 8, 0.6), v.cargada("Técnica de cargada", "5×3", "con barra vacía"), v.zancadas(3, 10)),
+      ses("Aeróbico por intervalos suaves", ["Carrera", "6×2' a ritmo moderado, 1' caminando"], flex("10'")),
+      ses("Circuito general", ["Circuito", `3 vueltas: 10 ${v.goblet}, 10 flexiones, 10 ${v.swings}, 200 m de carrera suave`]),
     ],
     general: [
-      ses("Fuerza base", ["Sentadilla", `4×${g.reps} con ${s(g.pct)} (${pctTxt(g.pct)})`], ["Press de banca", `4×${g.reps} con ${pb(g.pct)} (${pctTxt(g.pct)})`], ["Dominadas", "4× al máximo"], [enfasis[2] ?? "Core", "3 series"]),
-      ses("Base aeróbica", ["Rodaje o bicicleta", `${ctx.refuerzoAerobico ? "50'" : "40'"} en zona 2`], [enfasis[0] ?? "Movilidad", "15'"]),
-      ses("Fuerza base y halterofilia", ["Peso muerto", `4×${Math.max(g.reps - 2, 4)} con ${pm(g.pct)} (${pctTxt(g.pct)})`], ["Cargada técnica", "5×3, carga moderada"], ["Zancadas", "3×10 por pierna"]),
-      ses("Intervalos aeróbicos", ["Carrera", `${4 + semanaEnMeso}×3' al 85% de FC máx, 2' de recuperación`], [enfasis[0] ?? "Movilidad", "10'"]),
-      ses("Fuerza-resistencia (crossfit)", ["Circuito", "5 vueltas: 10 thrusters, 10 burpees, 15 swings con pesa rusa, 200 m de carrera"]),
+      ses("Fuerza base", v.sentadilla(4, g.reps, g.pct), v.pressBanca(4, g.reps, g.pct), v.dominadas(4), core),
+      ses("Base aeróbica", ["Rodaje o bicicleta", `${ctx.refuerzoAerobico ? "50'" : "40'"} en zona 2`], flex("15'")),
+      ses(v.barra ? "Fuerza base y halterofilia" : "Fuerza base y potencia", v.pesoMuerto(4, Math.max(g.reps - 2, 4), g.pct), v.cargada("Cargada técnica", "5×3", "carga moderada"), v.zancadas(3, 10)),
+      ses("Intervalos aeróbicos", ["Carrera", `${4 + semanaEnMeso}×3' al 85% de FC máx, 2' de recuperación`], flex("10'")),
+      ses("Fuerza-resistencia (crossfit)", ["Circuito", `5 vueltas: 10 ${v.thrusters}, 10 burpees, 15 ${v.swings}, 200 m de carrera`]),
     ],
     descarga: [
-      ses("Fuerza ligera", ["Sentadilla", `3×5 con ${s(0.65)} (65%)`], ["Press de banca", `3×5 con ${pb(0.65)} (65%)`]),
-      ses("Aeróbico suave", ["Rodaje suave", "25'"], [enfasis[0] ?? "Movilidad", "15'"]),
-      ses("Fuerza ligera", ["Peso muerto", `3×4 con ${pm(0.65)} (65%)`], ["Movilidad", "15'"]),
+      ses("Fuerza ligera", v.sentadilla(3, 5, 0.65), v.pressBanca(3, 5, 0.65)),
+      ses("Aeróbico suave", ["Rodaje suave", "25'"], flex("15'")),
+      ses("Fuerza ligera", v.pesoMuerto(3, 4, 0.65), ["Movilidad", "15'"]),
       ses("Movilidad", ["Movilidad y estiramientos", "30'"]),
       ses("Re-evaluación de fuerza",
-        ["1RM", "Sentadilla, peso muerto y press de banca (o estimado a partir de un 3RM)"],
+        ["1RM", "Sentadilla, peso muerto y press de banca con barra, en un gimnasio (o estimado a partir de un 3RM)"],
         ["Salto máximo", "3 intentos, cuenta el mejor"]),
     ],
     acumulacion: [
-      ses("Fuerza máxima", ["Sentadilla", `4×6 con ${s(0.75)} (75%)`], ["Press de banca", `4×6 con ${pb(0.75)} (75%)`], ["Remo con barra", "4×8"], [enfasis[2] ?? "Core", "3 series"]),
-      ses("Base aeróbica", ["Rodaje o bicicleta", `${aerobico} en zona 2 (puedes hablar)`], [enfasis[0] ?? "Movilidad", "15'"]),
-      ses("Fuerza máxima", ["Peso muerto", `4×5 con ${pm(0.75)} (75%)`], ["Técnica de cargada", "5×3 con carga ligera"], ["Zancadas", "3×8 por pierna"]),
-      ses("Intervalos largos", ["Carrera", "4×4' al 85–90% de FC máx, 3' de recuperación"], [enfasis[0] ?? "Movilidad", "10'"]),
-      ses("Fuerza-resistencia (crossfit)", ["Circuito", "4 vueltas: 10 thrusters, 10 burpees, 15 swings con pesa rusa, 200 m de carrera"]),
+      ses("Fuerza máxima", v.sentadilla(4, 6, 0.75), v.pressBanca(4, 6, 0.75), v.remo(4, 8), core),
+      ses("Base aeróbica", ["Rodaje o bicicleta", `${aerobico} en zona 2 (puedes hablar)`], flex("15'")),
+      ses("Fuerza máxima", v.pesoMuerto(4, 5, 0.75), v.cargada("Técnica de cargada", "5×3", "con carga ligera"), v.zancadas(3, 8)),
+      ses("Intervalos largos", ["Carrera", "4×4' al 85–90% de FC máx, 3' de recuperación"], flex("10'")),
+      ses("Fuerza-resistencia (crossfit)", ["Circuito", `4 vueltas: 10 ${v.thrusters}, 10 burpees, 15 ${v.swings}, 200 m de carrera`]),
     ],
     intensificacion: [
-      ses("Potencia", ["Cargada colgante", "5×3, rápida"], ["Sentadilla", `4×4 con ${s(0.82)} (80–85%)`], ["Saltos al cajón", "4×5"]),
-      ses("Base aeróbica y movilidad", ["Rodaje suave", `${aerobico} en zona 2`], [enfasis[0] ?? "Movilidad", "15'"]),
-      ses("Fuerza", ["Peso muerto", `4×4 con ${pm(0.82)} (82%)`], ["Press de banca", `4×4 con ${pb(0.8)} (80%)`], [enfasis[1] ?? "Pliometría", "4×6 por pierna"]),
+      ses("Potencia", v.cargada("Cargada colgante", "5×3", "rápida"), v.sentadilla(4, 4, 0.82), [capitalizar(v.cajon), "4×5"]),
+      ses("Base aeróbica y movilidad", ["Rodaje suave", `${aerobico} en zona 2`], flex("15'")),
+      ses("Fuerza", v.pesoMuerto(4, 4, 0.82), v.pressBanca(4, 4, 0.8), [enfasis[1] ?? "Pliometría", "4×6 por pierna"]),
       ses("Velocidad", ["Patadas al máximo", "6×10\" con 50\" de pausa"], ["Sprints", "6×20 m"]),
-      ses("Metcon corto (crossfit)", ["AMRAP 12'", "5 cargadas de potencia, 10 saltos al cajón, 15 sentadillas con salto"]),
+      ses("Metcon corto (crossfit)", ["AMRAP 12'", `5 ${v.cargadasPotencia}, 10 ${v.cajon}, 15 sentadillas con salto`]),
     ],
     realizacion: [
-      ses("Fuerza de mantenimiento", ["Sentadilla", `3×3 con ${s(0.85)} (85%)`], ["Cargada de potencia", "4×2"]),
-      ses("Movilidad", [enfasis[0] ?? "Movilidad", "20'"], ["Rodaje regenerativo", "20'"]),
-      ses("Potencia por contraste", ["Sentadilla + salto", `3×(3 con ${s(0.8)} + 5 saltos máximos)`]),
+      ses("Fuerza de mantenimiento", v.sentadilla(3, 3, 0.85), v.cargada("Cargada de potencia", "4×2")),
+      ses("Movilidad", flex("20'"), ["Rodaje regenerativo", "20'"]),
+      ses("Potencia por contraste", contraste(v)),
       ses("Velocidad corta", ["Patadas al máximo", "5×8\" con 60\" de pausa"]),
       ses("Regenerativo", ["Movilidad y estiramientos", "30'"]),
     ],
   };
   return { momento: "AM", ...plantillas[fase as Exclude<Fase, "taper">][dia] };
+}
+
+/** Sentadilla pesada seguida de saltos: con barra la carga es exacta; si no, la mejor variante disponible. */
+function contraste(v: ReturnType<typeof variantes>): [string, string] {
+  const [nombre, detalle] = v.sentadilla(3, 3, 0.8);
+  const [, reps, resto] = /^\d+×(\d+) (.*)$/.exec(detalle) ?? [, "3", detalle];
+  return [`${nombre} + salto`, `3×(${reps} ${resto} + 5 saltos máximos)`];
 }
 
 function tarde(ctx: Contexto, fase: Fase, dia: number, semana: number): Sesion {
@@ -399,7 +405,7 @@ function diaTaper(ctx: Contexto, fecha: string): { sesiones: Sesion[]; esCompete
     return { sesiones: [ses2("Día completo", "Sábado", [sp.nombre, sp.descripcion])] };
   }
   const am = d >= 4
-    ? ses2("AM", "Fuerza de bajo volumen", ["Sentadilla", `2×2 con ${cargaKg(ctx.ev.rm.sentadilla, 0.8)} kg (80%), rápida`], ["Saltos", "3×3 máximos"])
+    ? ses2("AM", "Fuerza de bajo volumen", variantes(ctx.atleta.equipo, ctx.ev.rm).sentadilla(2, 2, 0.8, "rápida"), ["Saltos", "3×3 máximos"])
     : ses2("AM", "Movilidad", ["Movilidad", "20'"]);
   const pm = ses2("PM", "Técnica (volumen reducido)", tp(d), ["Rounds cortos", `${c.rounds} × ${fmt(Math.round(c.duracionRoundSeg / 2))} a ritmo de competencia`]);
   return { sesiones: [am, pm] };

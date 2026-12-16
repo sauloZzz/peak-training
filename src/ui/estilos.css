@@ -35,7 +35,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .barra h1 { margin: 2px 0 0; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.01em; }
 
 .navegacion {
-  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
   background: rgba(20, 21, 24, 0.94); backdrop-filter: blur(10px); border-top: 1px solid var(--borde);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -46,7 +46,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .navegacion button.activo { color: var(--texto); }
 .navegacion button.activo .icono { stroke: var(--rojo); }
 @media (min-width: 760px) {
-  .navegacion { left: 50%; right: auto; bottom: 16px; width: 480px; transform: translateX(-50%); border: 1px solid var(--borde); border-radius: 18px; }
+  .navegacion { left: 50%; right: auto; bottom: 16px; width: 560px; transform: translateX(-50%); border: 1px solid var(--borde); border-radius: 18px; }
 }
 
 .icono { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -239,3 +239,29 @@ button.bloque-principal:active { background: var(--tarjeta-2); }
 @media (prefers-reduced-motion: reduce) {
   .hoja { animation: none; }
 }
+
+/* --- equipo ---------------------------------------------------------------- */
+
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.presets button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta-2); font-size: 0.88rem; }
+.presets button.activo { border-color: var(--rojo); background: rgba(225, 29, 46, 0.15); }
+
+.equipo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.equipo label { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); cursor: pointer; }
+.equipo label.marcado { border-color: rgba(225, 29, 46, 0.6); }
+.equipo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.equipo .caja { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--borde); display: grid; place-items: center; flex: none; margin-top: 1px; }
+.equipo .caja .icono { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.6; opacity: 0; }
+.equipo .marcado .caja { background: var(--rojo); border-color: var(--rojo); }
+.equipo .marcado .caja .icono { opacity: 1; }
+.equipo input:focus-visible + .caja { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.equipo .texto strong { font-size: 0.98rem; }
+.recomendado { color: var(--ok); font-weight: 600; font-size: 0.85rem; }
+
+.reemplazos { list-style: none; margin: 0; padding: 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+.reemplazos li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; font-size: 0.9rem; }
+.reemplazos li + li { border-top: 1px solid var(--borde); }
+.reemplazos span { color: var(--suave); }
+.reemplazos strong { text-align: right; font-weight: 500; color: var(--suave); }
+.reemplazos .cambia strong { color: var(--texto); font-weight: 700; }
+.ayuda.nota { margin-top: 12px; }

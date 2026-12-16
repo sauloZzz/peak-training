@@ -5,6 +5,8 @@ export type Sexo = "M" | "F";
 export type Nivel = "principiante" | "amateur" | "competidor";
 export type Prioridad = "A" | "B" | "C";
 export type TipoPesaje = "dia_anterior" | "mismo_dia";
+/** Implementos para el entrenamiento diario (el 1RM se mide aparte, con barra en un gimnasio). */
+export type Equipo = "barra" | "discos" | "rack" | "banco" | "dominadas" | "cajon" | "mancuernas" | "pesaRusa" | "bandas";
 
 /** Cómo es un combate en la disciplina (puede variar por formato: amateur/pro). */
 export interface EstructuraCombate {
@@ -60,6 +62,8 @@ export interface PerfilDisciplina {
   estilosRival: string[];
   /** Énfasis físico adicional (p. ej. flexibilidad en TKD). */
   enfasisFisico: string[];
+  /** Qué aprovechar según la estatura frente a la categoría de peso. */
+  tacticaEstatura: { alto: string; compacto: string };
 }
 
 export interface Atleta {
@@ -67,12 +71,16 @@ export interface Atleta {
   sexo: Sexo;
   /** ISO yyyy-mm-dd ("" si aún no se ha indicado). La edad se cuenta por año: ver `edadDeportiva`. */
   fechaNacimiento: string;
+  /** Estatura en cm (0 si aún no se ha indicado). */
+  estaturaCm: number;
   nivel: Nivel;
   disciplinaId: string;
   /** Código DANE del municipio donde entrena. `ciudad` y `altitudM` se derivan de él. */
   municipio: string;
   ciudad: string;
   altitudM: number;
+  /** Lo que tiene a mano para entrenar a diario. */
+  equipo: Equipo[];
 }
 
 export interface SerieResultado {
