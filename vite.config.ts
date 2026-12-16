@@ -15,7 +15,15 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["icono.svg", "apple-touch-icon.png"],
       // Fuentes e íconos también quedan guardados para usar la app sin conexión.
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"] },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // Las fotos de los ejercicios se guardan al verlas por primera vez (no se descargan todas al instalar).
+        runtimeCaching: [{
+          urlPattern: ({ url }) => url.pathname.includes("/ejercicios/") && url.pathname.endsWith(".jpg"),
+          handler: "CacheFirst",
+          options: { cacheName: "ejercicios-fotos", expiration: { maxEntries: 80 } },
+        }],
+      },
       manifest: {
         name: "Peak Training",
         short_name: "Peak Training",
