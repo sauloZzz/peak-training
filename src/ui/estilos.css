@@ -246,10 +246,12 @@ button.bloque-principal:active { background: var(--tarjeta-2); }
 .presets button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta-2); font-size: 0.88rem; }
 .presets button.activo { border-color: var(--rojo); background: rgba(225, 29, 46, 0.15); }
 
+.grupo-equipo h3 { margin: 18px 0 8px; }
 .equipo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.equipo label { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); cursor: pointer; }
-.equipo label.marcado { border-color: rgba(225, 29, 46, 0.6); }
-.equipo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.equipo li { border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); }
+.equipo li.marcado { border-color: rgba(225, 29, 46, 0.6); }
+.equipo li > label { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px; cursor: pointer; }
+.equipo li > label input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .equipo .caja { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--borde); display: grid; place-items: center; flex: none; margin-top: 1px; }
 .equipo .caja .icono { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.6; opacity: 0; }
 .equipo .marcado .caja { background: var(--rojo); border-color: var(--rojo); }
@@ -258,10 +260,19 @@ button.bloque-principal:active { background: var(--tarjeta-2); }
 .equipo .texto strong { font-size: 0.98rem; }
 .recomendado { color: var(--ok); font-weight: 600; font-size: 0.85rem; }
 
+.ajustes { padding: 0 12px 12px 50px; display: flex; flex-direction: column; gap: 10px; }
+.ajuste { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: var(--suave); }
+.ajuste select { height: 44px; background-color: var(--tarjeta-2); }
+.ajuste.en-linea { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; color: var(--texto); font-size: 0.88rem; }
+.ajuste.en-linea input { width: 22px; height: 22px; accent-color: var(--rojo); flex: none; }
+.ajuste-nota { margin: -4px 0 0; font-size: 0.78rem; color: var(--suave); }
+.chips-sel { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips-sel button { min-width: 48px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta-2); color: var(--suave); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chips-sel button.activo { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+
 .reemplazos { list-style: none; margin: 0; padding: 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
-.reemplazos li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; font-size: 0.9rem; }
+.reemplazos li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; font-size: 0.92rem; }
 .reemplazos li + li { border-top: 1px solid var(--borde); }
-.reemplazos span { color: var(--suave); }
-.reemplazos strong { text-align: right; font-weight: 500; color: var(--suave); }
-.reemplazos .cambia strong { color: var(--texto); font-weight: 700; }
+.reemplazos small { color: var(--suave); font-size: 0.82rem; line-height: 1.4; }
+.reemplazos .cambia strong { color: var(--texto); }
 .ayuda.nota { margin-top: 12px; }

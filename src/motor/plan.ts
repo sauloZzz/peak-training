@@ -239,12 +239,12 @@ function sesionesNormales(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso =
 }
 
 function gimnasio(ctx: Contexto, fase: Fase, dia: number, semanaEnMeso: number): Sesion {
-  const v = variantes(ctx.atleta.equipo, ctx.ev.rm);
+  const v = variantes(ctx.atleta.equipo, ctx.atleta.cargas, ctx.ev.rm);
   const enfasis = ctx.disc.enfasisFisico;
   const aerobico = ctx.refuerzoAerobico ? "45'" : "30–35'";
   const prog = REGLAS_PLAN.progresionGeneral;
   const g = prog[Math.min(semanaEnMeso, prog.length - 1)];
-  const core: [string, string] = [enfasis[2] ?? "Core", "3 series"];
+  const core = v.core(enfasis[2] ?? "Core");
   const flex = (t: string): [string, string] => [enfasis[0] ?? "Movilidad", t];
 
   const plantillas: Record<Exclude<Fase, "taper">, Omit<Sesion, "momento">[]> = {
@@ -405,7 +405,7 @@ function diaTaper(ctx: Contexto, fecha: string): { sesiones: Sesion[]; esCompete
     return { sesiones: [ses2("Día completo", "Sábado", [sp.nombre, sp.descripcion])] };
   }
   const am = d >= 4
-    ? ses2("AM", "Fuerza de bajo volumen", variantes(ctx.atleta.equipo, ctx.ev.rm).sentadilla(2, 2, 0.8, "rápida"), ["Saltos", "3×3 máximos"])
+    ? ses2("AM", "Fuerza de bajo volumen", variantes(ctx.atleta.equipo, ctx.atleta.cargas, ctx.ev.rm).sentadilla(2, 2, 0.8, "rápida"), ["Saltos", "3×3 máximos"])
     : ses2("AM", "Movilidad", ["Movilidad", "20'"]);
   const pm = ses2("PM", "Técnica (volumen reducido)", tp(d), ["Rounds cortos", `${c.rounds} × ${fmt(Math.round(c.duracionRoundSeg / 2))} a ritmo de competencia`]);
   return { sesiones: [am, pm] };

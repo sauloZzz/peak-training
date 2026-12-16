@@ -4,7 +4,7 @@ import { diasEntre, edadDeportiva, fechaLegible, hoyIso, lunesDe, sumarDias } fr
 import { generarPlan } from "../motor/plan";
 import type { Atleta, Competencia, Evaluacion, Plan, Sexo } from "../motor/tipos";
 import { municipio, municipioPorNombre, type Municipio } from "../ubicacion";
-import { TODO_EL_EQUIPO } from "../motor/equipo";
+import { CARGAS_INICIALES, TODO_EL_EQUIPO } from "../motor/equipo";
 import { usePersistente } from "./almacen";
 import { SelectorEquipo } from "./Equipo";
 import { Icono, type NombreIcono } from "./iconos";
@@ -18,7 +18,7 @@ const ICONO_PASO: Record<Paso, NombreIcono> = { Perfil: "perfil", Evaluación: "
 const ATLETA_INICIAL: Atleta = {
   nombre: "", sexo: "M", fechaNacimiento: "", estaturaCm: 0, nivel: "competidor",
   disciplinaId: "taekwondo", municipio: "23001", ciudad: "Montería", altitudM: municipio("23001")!.altitudM,
-  equipo: TODO_EL_EQUIPO,
+  equipo: TODO_EL_EQUIPO, cargas: CARGAS_INICIALES,
 };
 
 const EVAL_INICIAL: Evaluacion = {
@@ -179,7 +179,7 @@ export function App() {
 
         {paso === "Equipo" && (
           <Tarjeta titulo="¿Con qué entrenas a diario?">
-            <SelectorEquipo equipo={atleta.equipo} rm={ev.rm} onChange={(equipo) => setAtleta({ ...atleta, equipo })} />
+            <SelectorEquipo equipo={atleta.equipo} cargas={atleta.cargas} rm={ev.rm} onChange={(equipo, cargas) => setAtleta({ ...atleta, equipo, cargas })} />
             <button className="primario" onClick={siguiente}>Siguiente</button>
           </Tarjeta>
         )}

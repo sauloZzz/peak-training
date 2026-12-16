@@ -6,7 +6,26 @@ export type Nivel = "principiante" | "amateur" | "competidor";
 export type Prioridad = "A" | "B" | "C";
 export type TipoPesaje = "dia_anterior" | "mismo_dia";
 /** Implementos para el entrenamiento diario (el 1RM se mide aparte, con barra en un gimnasio). */
-export type Equipo = "barra" | "discos" | "rack" | "banco" | "dominadas" | "cajon" | "mancuernas" | "pesaRusa" | "bandas";
+export type Equipo =
+  | "barra" | "barraHex" | "discos" | "microdiscos" | "mancuernas" | "pesaRusa"
+  | "rack" | "bancoPress" | "banco" | "bancoAjustable" | "dominadas" | "cajon" | "poleas" | "smith" | "bandas";
+
+/** Pesos concretos del equipo, para calcular cargas que se puedan montar. */
+export interface Cargas {
+  /** Barra olímpica: 20 kg (masculina) o 15 kg (femenina / técnica). */
+  barraKg: number;
+  /** Discos olímpicos disponibles (kg). */
+  discos: number[];
+  /** Mancuerna más pesada del rango medio (de 2,5 en 2,5 kg). */
+  mancuernasMaxKg: number;
+  /** Hay mancuernas ligeras de 1 a 5 kg. */
+  mancuernasLigeras: boolean;
+  /** Pesa rusa más pesada. */
+  pesaRusaKg: number;
+  barraHexKg: number;
+  /** Peso de la barra vacía de la Smith (varía según la marca). */
+  smithKg: number;
+}
 
 /** Cómo es un combate en la disciplina (puede variar por formato: amateur/pro). */
 export interface EstructuraCombate {
@@ -81,6 +100,7 @@ export interface Atleta {
   altitudM: number;
   /** Lo que tiene a mano para entrenar a diario. */
   equipo: Equipo[];
+  cargas: Cargas;
 }
 
 export interface SerieResultado {

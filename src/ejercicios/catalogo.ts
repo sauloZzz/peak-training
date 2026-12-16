@@ -56,6 +56,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Toma aire, aprieta el abdomen y baja llevando la cadera atrás y abajo, rodillas en la dirección de las puntas.",
       "Baja hasta que el muslo quede al menos paralelo al suelo, con la espalda neutra.",
       "Sube empujando el suelo con todo el pie y suelta el aire al final.",
+      "En la máquina Smith: pies un poco por delante de la barra. El recorrido es guiado y no trabaja el equilibrio, así que la carga es orientativa.",
     ],
     errores: ["Rodillas que se van hacia dentro al subir.", "Talones que se despegan del suelo.", "Redondear la zona lumbar abajo."],
     patrones: [/\bsentadilla\b(?! goblet| con salto| frontal| con mancuernas| búlgara)/i],
@@ -87,6 +88,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Agarra la barra algo más abierto que los hombros y sácala con los brazos estirados.",
       "Baja controlado hasta tocar la parte baja del pecho, codos a unos 45° del cuerpo.",
       "Empuja la barra hacia arriba y un poco hacia la cabeza hasta estirar los brazos.",
+      "En la máquina Smith: coloca el banco para que la barra baje a la parte baja del pecho; el recorrido es recto.",
     ],
     errores: ["Rebotar la barra en el pecho.", "Levantar la cadera del banco.", "Abrir los codos a 90°."],
     patrones: [/press de banca|press banca/i],
@@ -106,6 +108,7 @@ export const EJERCICIOS: Ejercicio[] = [
       "Agarra la barra justo por fuera de las piernas; espalda neutra y pecho arriba.",
       "Empuja el suelo y lleva la cadera adelante, con la barra rozando las piernas.",
       "Termina de pie con glúteos apretados, sin echar el cuerpo hacia atrás. Baja con el mismo recorrido.",
+      "Con barra hexagonal: te pones dentro de la barra y agarras las asas a los lados; la espalda queda más vertical y es más fácil mantenerla recta.",
     ],
     errores: ["Redondear la espalda.", "Alejar la barra del cuerpo.", "Tirar con los brazos."],
     patrones: [/peso muerto(?! con mancuernas| con pesa| a una pierna)/i],
@@ -134,16 +137,17 @@ export const EJERCICIOS: Ejercicio[] = [
     },
   },
   {
-    id: "dominadas", nombre: "Dominadas", categoria: "Fuerza",
+    id: "dominadas", nombre: "Dominadas (o jalón en polea)", categoria: "Fuerza",
     musculos: ["Dorsales", "Bíceps", "Antebrazos", "Core"],
     pasos: [
       "Cuelga de la barra con agarre algo más abierto que los hombros.",
       "Baja las escápulas antes de tirar.",
       "Sube hasta pasar la barbilla por encima de la barra, sin balancearte.",
       "Baja controlado hasta estirar los brazos.",
+      "Sin barra fija, jalón al pecho en polea: lleva la barra a la clavícula con el pecho alto, sin echar el tronco atrás.",
     ],
     errores: ["Balancear las piernas para subir.", "Hacer medio recorrido."],
-    patrones: [/dominadas/i],
+    patrones: [/dominadas|jal[oó]n/i],
     animacion: {
       ms: 1000, escena: ["barraFija"],
       poses: [

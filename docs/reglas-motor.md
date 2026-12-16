@@ -61,9 +61,18 @@ Umbrales 🟡: índice de fatiga > 25% → se prioriza la resistencia específic
 ## Equipo disponible (`src/motor/equipo.ts`)
 
 - El 1RM se mide siempre con barra olímpica en un gimnasio. El equipo marcado solo cambia los ejercicios del día a día.
-- Cada ejercicio pasa a la mejor variante posible con lo que hay, en este orden: barra (cargas exactas por % del RM) → mancuernas (carga aproximada desde el RM: suma de las dos mancuernas ≈ 60% en sentadilla, 70% en peso muerto y 80% en press de lo que se haría con barra) → pesa rusa → peso corporal.
-- Fuera de la barra, la carga se ajusta además por repeticiones en reserva: 4 al 60–65%, 2–3 al 70–75%, 2 al ~80%, 1–2 al 85%.
-- Sin rack: sentadilla frontal subiendo la barra con una cargada. Sin banco: press en el suelo. Sin barra de dominadas: remo invertido. Sin cajón: saltos largos.
+- Se registran los pesos reales: barra olímpica de 20 kg (masculina) o 15 kg (femenina/técnica), barra hexagonal (20–25 kg), barra vacía de la Smith (10–20 kg), discos olímpicos disponibles (1,25 a 25 kg), discos fraccionales (0,25 a 1 kg), mancuernas (ligeras de 1 a 5 kg y de 2,5 en 2,5 kg hasta la más pesada) y la pesa rusa más pesada.
+- Carga con barra: la más cercana al % del RM que se puede montar con esos discos (se asumen pares suficientes), con el desglose por lado. Con discos fraccionales la carga sube de 0,5 en 0,5 kg.
+- Cada ejercicio pasa a la mejor variante posible, en este orden:
+  - Sentadilla: barra con rack → Smith → frontal (barra sin rack) → mancuernas → pesa rusa (goblet) → búlgara.
+  - Press de banca: barra con banco de press, o banco plano dentro del rack → Smith con banco → mancuernas (en banco o en el suelo) → press de suelo con barra → flexiones.
+  - Peso muerto: barra → barra hexagonal → mancuernas → pesa rusa → a una pierna.
+  - Dominadas: barra fija → jalón en polea → remo invertido. Remo: barra → mancuerna → polea → banda → invertido.
+  - Cargadas: barra → saltos con barra hexagonal (25% del RM de sentadilla) → cargada con mancuerna → swing → saltos verticales.
+  - Core antirrotación: press Pallof en polea → con banda → plancha lateral.
+- Con mancuernas, la carga sale del RM con barra (suma de las dos ≈ 60% en sentadilla, 70% en peso muerto y 80% en press) y se redondea a una mancuerna que exista. Si ni la más pesada llega, se suman repeticiones y bajada lenta.
+- Fuera de la barra olímpica, la carga se ajusta además por repeticiones en reserva: 4 al 60–65%, 2–3 al 70–75%, 2 al ~80%, 1–2 al 85%.
+- La barra Z y la barra corta no cambian ningún ejercicio del plan, por eso no están en la lista.
 
 ## 4. Altitud ✅ (`src/motor/ambiente.ts`)
 
