@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "build:vista": "vite build --mode vista",
     "test": "vitest run",
     "check": "tsc --noEmit"
   },

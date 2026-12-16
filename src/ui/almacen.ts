@@ -11,7 +11,11 @@ export function usePersistente<T>(clave: string, inicial: T) {
     }
   });
   useEffect(() => {
-    localStorage.setItem(clave, JSON.stringify(valor));
+    try {
+      localStorage.setItem(clave, JSON.stringify(valor));
+    } catch {
+      // Sin almacenamiento disponible (p. ej. vista previa en un marco aislado): se sigue sin guardar.
+    }
   }, [clave, valor]);
   return [valor, setValor] as const;
 }

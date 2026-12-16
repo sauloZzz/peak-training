@@ -2,10 +2,15 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-export default defineConfig({
+// `npm run build:vista` genera una vista previa autocontenida (rutas relativas, sin service worker)
+// para publicarla como artifact y verla dentro de Claude.
+export default defineConfig(({ mode }) => ({
+  base: mode === "vista" ? "./" : "/",
+  build: mode === "vista" ? { outDir: "dist-vista" } : undefined,
   plugins: [
     react(),
     VitePWA({
+      disable: mode === "vista",
       registerType: "autoUpdate",
       manifest: {
         name: "Plan de Combate",
@@ -19,4 +24,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));
