@@ -413,6 +413,112 @@ button.bloque-principal:active { background: var(--tarjeta-2); }
 .reemplazos .cambia strong { color: var(--acento-texto); }
 .ayuda.nota { margin-top: 12px; }
 
+/* --- asistente de creación ------------------------------------------------------ */
+
+.app.sin-nav { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.barra > .ayuda { margin: 6px 0 0; }
+.pasos-config { list-style: none; margin: 18px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pasos-config li { position: relative; }
+.pasos-config li + li::before { content: ""; position: absolute; top: 15px; right: calc(50% + 18px); width: calc(100% - 30px); height: 2px; background: var(--borde); transition: background-color 0.3s; }
+.pasos-config li.hecho + li::before, .pasos-config li.hecho + li.actual::before { background: var(--acento); }
+.pasos-config button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; font-size: 0.74rem; font-weight: 500; color: var(--suave); }
+.punto-paso { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--titulos); font-weight: 700; font-size: 0.85rem; background: var(--tarjeta); border: 1.5px solid var(--borde); transition: all 0.3s var(--suavidad); }
+.punto-paso .icono { width: 16px; height: 16px; stroke-width: 3; }
+.pasos-config .actual button { color: var(--texto); font-weight: 600; }
+.pasos-config .actual .punto-paso { background: var(--acento); border-color: var(--acento); color: #fff; box-shadow: 0 0 0 5px var(--acento-suave); }
+.pasos-config .hecho .punto-paso { background: var(--texto); border-color: var(--texto); color: var(--fondo); }
+.acciones-asistente { display: flex; gap: 10px; margin-top: 16px; }
+.acciones-asistente button { margin-top: 0; flex: 1; }
+.acciones-asistente .secundario { flex: 0 0 auto; padding: 0 18px; }
+button.secundario { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 54px; border-radius: 14px; border: 1.5px solid var(--borde); background: var(--tarjeta); font-family: var(--titulos); font-weight: 600; }
+button.secundario .icono { width: 20px; height: 20px; }
+button.secundario:active { transform: scale(0.97); }
+button.peligro { min-height: 52px; width: 100%; border-radius: 14px; border: 1.5px solid var(--alerta); background: transparent; color: var(--alerta); font-family: var(--titulos); font-weight: 700; }
+button.peligro:active { transform: scale(0.98); }
+button.primario:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+/* --- diálogo -------------------------------------------------------------------- */
+
+.velo.centrado { align-items: center; padding: 20px; }
+.dialogo { width: 100%; max-width: 420px; background: var(--tarjeta); border-radius: 24px; padding: 22px; box-shadow: var(--sombra-alta); animation: emerger 0.32s var(--suavidad); }
+@keyframes emerger { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+.dialogo h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.dialogo-cuerpo p { margin: 0 0 10px; color: var(--suave); line-height: 1.5; font-size: 0.95rem; }
+.dialogo-cuerpo strong { color: var(--texto); }
+.dialogo-acciones { display: flex; gap: 10px; margin-top: 18px; }
+.dialogo-acciones button { flex: 1; margin-top: 0; min-height: 50px; }
+
+/* --- inicio (con plan creado) --------------------------------------------------- */
+
+.inicio { padding-top: calc(18px + env(safe-area-inset-top)); }
+.inicio-logo { display: flex; justify-content: center; margin: 4px 0 20px; font-size: 15px; }
+.inicio-logo .logo { flex-direction: column; gap: 6px; }
+.inicio-logo .simbolo { width: 3.2em; }
+.inicio-logo .logo-texto { align-items: center; }
+.panel { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 20px; overflow: hidden; margin-bottom: 14px; box-shadow: var(--sombra); }
+.panel-titulo {
+  display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 18px; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--tarjeta-2); border-bottom: 1px solid var(--borde);
+}
+.panel-titulo .icono { width: 20px; height: 20px; color: var(--acento); }
+.panel-nota { margin: 0; padding: 12px 18px 0; color: var(--suave); font-size: 0.88rem; }
+.programa { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: none; border: 0; text-align: left; }
+.programa-icono { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--teal); display: grid; place-items: center; --logo-monte: var(--navy); --logo-hueco: var(--teal); }
+.programa-icono .simbolo { width: 32px; }
+.programa-texto { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.programa-texto strong { font-size: 1rem; }
+.programa-texto span, .programa-restante small { font-size: 0.8rem; color: var(--suave); }
+.programa-restante { text-align: right; font-family: var(--titulos); font-weight: 700; font-size: 0.95rem; display: flex; flex-direction: column; }
+.programa-restante small { font-family: inherit; font-weight: 400; }
+.semana-lista { list-style: none; margin: 0; padding: 4px 0; }
+.semana-lista li + li { border-top: 1px solid var(--borde); }
+.fila-dia { width: 100%; display: grid; grid-template-columns: 92px minmax(0, 1fr) 20px; align-items: center; gap: 10px; padding: 14px 18px; background: none; border: 0; text-align: left; }
+.fila-dia-nombre { color: var(--suave); font-size: 0.92rem; display: flex; flex-direction: column; gap: 2px; }
+.fila-dia-nombre em { font-style: normal; font-size: 0.68rem; font-weight: 700; color: #fff; background: var(--acento); border-radius: 999px; padding: 1px 8px; width: fit-content; }
+.fila-dia-texto { display: flex; flex-direction: column; gap: 2px; }
+.fila-dia-texto strong { font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+.fila-dia-texto small { font-size: 0.78rem; color: var(--suave); }
+.fila-dia.es-hoy { background: var(--acento-suave); }
+.fila-dia.es-hoy .fila-dia-nombre { color: var(--texto); font-weight: 600; }
+.fila-dia.pasado { opacity: 0.6; }
+.fila-dia:active { background: var(--tarjeta-2); }
+.boton-grande {
+  display: block; width: min(100%, 360px); margin: 22px auto 26px; min-height: 58px; border: 0; border-radius: 999px;
+  background: var(--acento); color: #fff; font-family: var(--titulos); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase;
+  box-shadow: 0 10px 28px rgba(255, 90, 31, 0.35);
+}
+.boton-grande:active { transform: scale(0.97); background: var(--naranja-oscuro); }
+.inicio-subtitulo { font-size: 1.3rem; font-weight: 700; margin: 0 2px 12px; }
+.movilidad { position: relative; width: 100%; display: flex; flex-direction: column; padding: 0; border: 1px solid var(--borde); border-radius: 20px; overflow: hidden; background: var(--tarjeta); text-align: left; box-shadow: var(--sombra); }
+.movilidad-figura { display: block; background: linear-gradient(180deg, #dfe8f3 0%, var(--lienzo) 100%); }
+.movilidad-figura .figura { width: 100%; height: 190px; }
+.movilidad-texto { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px 16px; }
+.movilidad-texto strong { font-family: var(--titulos); font-size: 1.05rem; }
+.movilidad-texto span { font-size: 0.88rem; color: var(--suave); line-height: 1.45; }
+.play.grande { position: absolute; right: 16px; top: 160px; bottom: auto; width: 48px; height: 48px; }
+.play.grande .icono { width: 20px; height: 20px; }
+.navegacion.tres { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 760px) { .navegacion.tres { width: 380px; } }
+
+/* --- perfil con plan creado ------------------------------------------------------ */
+
+.perfil-cabecera { display: flex; align-items: center; gap: 14px; }
+.perfil-cabecera h2 { margin: 0 0 2px; }
+.perfil-cabecera .ayuda { margin: 0; }
+.avatar { width: 56px; height: 56px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-family: var(--titulos); font-weight: 700; font-size: 1.4rem; box-shadow: 0 0 0 4px var(--acento-suave); }
+.candado { display: flex; gap: 8px; align-items: flex-start; margin: 14px 2px 0; font-size: 0.86rem; color: var(--suave); line-height: 1.45; }
+.candado .icono { width: 18px; height: 18px; color: var(--acento); flex: none; margin-top: 1px; }
+.datos h2 { font-size: 1.05rem; margin-bottom: 8px; }
+.datos dl { margin: 0; }
+.datos dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--borde); font-size: 0.92rem; }
+.datos dl div:first-child { border-top: 0; }
+.datos dt { color: var(--suave); }
+.datos dd { margin: 0; text-align: right; font-weight: 500; }
+.zona-peligro h2 { font-size: 1.05rem; }
+.faltantes { margin: 0 0 4px; padding-left: 0; list-style: none; }
+.faltantes li { margin: 0 0 6px; }
+.faltantes button { background: none; border: 0; padding: 4px 0; color: var(--acento-texto); font-weight: 600; text-align: left; min-height: 36px; }
+
 /* --- hover: solo en dispositivos con puntero ------------------------------------ */
 
 @media (hover: hover) {
@@ -427,6 +533,14 @@ button.bloque-principal:active { background: var(--tarjeta-2); }
   .semana-nav button:not(:disabled):hover { border-color: var(--acento); color: var(--acento); }
   .navegacion button:not(.activo):hover { color: var(--texto); }
   .navegacion button:not(.activo):hover .nav-icono { background: var(--tarjeta-2); }
+  .boton-grande:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(255, 90, 31, 0.45); }
+  .fila-dia:hover, .programa:hover { background: var(--tarjeta-2); }
+  .fila-dia:hover .flecha { transform: translateX(4px); color: var(--acento); }
+  .movilidad:hover { box-shadow: var(--sombra-alta); }
+  .movilidad:hover .play { transform: scale(1.1); }
+  .pasos-config button:hover .punto-paso { border-color: var(--acento); }
+  button.secundario:hover { border-color: var(--suave); }
+  button.peligro:hover { background: rgba(229, 72, 77, 0.08); }
   .presets button:not(.activo):hover, .chips-sel button:not(.activo):hover, .otros button:hover { border-color: var(--acento); color: var(--texto); }
   .equipo li:not(.marcado):hover { border-color: var(--suave); }
   .macro-punto:hover { r: 6; }

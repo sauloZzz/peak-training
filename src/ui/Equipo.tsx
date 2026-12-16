@@ -17,7 +17,13 @@ export function SelectorEquipo(props: {
 }) {
   const { equipo, cargas: c, rm } = props;
   const setCargas = (cambio: Partial<Cargas>) => props.onChange(equipo, { ...c, ...cambio });
-  const alternar = (id: Equipo) => props.onChange(equipo.includes(id) ? equipo.filter((x) => x !== id) : [...equipo, id], c);
+  /** Al marcar una barra se marcan también sus discos: sin ellos no sirve y el plan caería a peso corporal. */
+  const DISCOS_DE: Partial<Record<Equipo, Equipo>> = { barra: "discos", barraHex: "discos", smith: "discos", barraRecta: "discosEstandar", mancuernasArmables: "discosEstandar" };
+  const alternar = (id: Equipo) => {
+    if (equipo.includes(id)) return props.onChange(equipo.filter((x) => x !== id), c);
+    const discos = DISCOS_DE[id];
+    props.onChange([...new Set([...equipo, id, ...(discos ? [discos] : [])])], c);
+  };
   const igual = (a: Equipo[]) => a.length === equipo.length && a.every((x) => equipo.includes(x));
 
   const v = variantes(equipo, c, rm);

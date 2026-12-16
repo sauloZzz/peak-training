@@ -15,16 +15,16 @@ const fechaLarga = (d: Dia) => `${d.nombreDia} ${Number(d.fecha.slice(8))} de ${
 const descansa = (d: Dia) => d.sesiones.every((s) => s.titulo === "Descanso");
 
 /** Semana y día que se muestran al abrir: hoy si cae dentro del plan; si no, el primer día. */
-function posicionInicial(plan: Plan): [number, string] {
-  const hoy = hoyIso();
+function posicionInicial(plan: Plan, fecha?: string): [number, string] {
+  const hoy = fecha ?? hoyIso();
   for (let i = 0; i < plan.semanas.length; i++) {
     if (plan.semanas[i].dias.some((d) => d.fecha === hoy)) return [i, hoy];
   }
   return [0, plan.semanas[0].dias[0].fecha];
 }
 
-export function VistaPlan({ plan }: { plan: Plan }) {
-  const [inicial] = useState(() => posicionInicial(plan));
+export function VistaPlan({ plan, fechaInicial }: { plan: Plan; fechaInicial?: string }) {
+  const [inicial] = useState(() => posicionInicial(plan, fechaInicial));
   const [semanaIdx, setSemanaIdx] = useState(inicial[0]);
   const [fecha, setFecha] = useState(inicial[1]);
   const [ficha, setFicha] = useState<{ e: Ejercicio; b: Bloque } | null>(null);

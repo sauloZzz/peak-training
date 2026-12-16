@@ -115,7 +115,7 @@ Ejemplo: 15 semanas = 3 de adaptación + 2 mesociclos generales + el específico
 - Si hay menos de 4 semanas, el mesociclo específico se comprime quitando primero la acumulación.
 - Más de 52 semanas: aviso para meter competencias intermedias (B o C).
 - **Prioridad A**: taper completo. **B/C**: se mantiene la carga hasta 4 días antes (con −20% de volumen) y luego un ajuste corto.
-- Las cargas se calculan con el último RM registrado: tras cada re-evaluación hay que actualizar los datos en la app.
+- Las cargas se calculan con el RM de la evaluación inicial. El plan queda fijo al crearlo (evaluación, equipo y competencia): para cambiar algo hay que eliminarlo y crear uno nuevo. Las re-evaluaciones de cada descarga se anotan como progreso y base del siguiente plan. Pendiente decidir si deben actualizar las cargas de los mesociclos siguientes.
 
 ## 6. Semana tipo ✅
 

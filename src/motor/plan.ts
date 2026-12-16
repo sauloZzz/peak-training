@@ -354,7 +354,7 @@ function sabado(ctx: Contexto, fase: Fase): Sesion {
     return ses2("Día completo", "Re-evaluación",
       ["Composición corporal", "Peso y % de grasa, en ayunas"],
       [p.nombre, `Máximo de ${p.accion} en ${p.series}×${fmt(p.duracionSerieSeg)} con ${fmt(p.descansoSeg)} de descanso, midiendo el pulso`],
-      ["Actualiza la app", "Registra los resultados de ayer y de hoy para recalcular las cargas del siguiente mesociclo"]);
+      ["Anota los resultados", "Guarda los de ayer y los de hoy: muestran tu progreso y son la base del próximo plan"]);
   }
   if (fase === "adaptacion") {
     return ses2("Día completo", "Sparring", ["Sparring técnico ligero", "Contacto ligero para recuperar la distancia y el timing; sin buscar ganar el round."]);
