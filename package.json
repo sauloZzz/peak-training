@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "build:vista": "vite build --mode vista",
     "test": "vitest run",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "medios": "bash scripts/preparar-medios.sh"
   },
   "type": "module",
   "dependencies": {

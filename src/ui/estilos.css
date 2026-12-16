@@ -327,6 +327,15 @@ button.bloque-principal:active { background: var(--tarjeta-2); }
 .fig-objeto .fig-cable { fill: none; stroke-dasharray: 2 2; }
 .fig-objetivo * { fill: var(--naranja); stroke: var(--naranja); stroke-width: 1.5; }
 
+/* --- fotos y videos reales -------------------------------------------------- */
+
+.medio { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--lienzo); }
+.hoja-escenario .medio { aspect-ratio: 4 / 5; max-height: 52vh; height: auto; }
+.medio.fotos { position: relative; overflow: hidden; }
+.medio.fotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.45s ease; }
+.medio.fotos img.visible { opacity: 1; }
+.credito { margin: 18px 0 0; font-size: 0.75rem; color: var(--suave); }
+
 /* --- ficha del ejercicio (hoja inferior) ----------------------------------- */
 
 .velo { position: fixed; inset: 0; z-index: 50; background: rgba(8, 14, 25, 0.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); display: flex; align-items: flex-end; justify-content: center; animation: aparecer 0.25s ease-out; }

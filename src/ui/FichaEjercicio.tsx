@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import type { Ejercicio } from "../ejercicios/catalogo";
-import { Figura } from "../ejercicios/Figura";
+import { creditoMedios, VistaEjercicio } from "../ejercicios/VistaEjercicio";
 import type { Bloque } from "../motor/tipos";
 import { Icono } from "./iconos";
 
@@ -20,7 +20,7 @@ export function FichaEjercicio({ ejercicio: e, bloque, onCerrar }: { ejercicio: 
     <div className="velo" onClick={onCerrar}>
       <div className="hoja" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo" onClick={(ev) => ev.stopPropagation()}>
         <div className="hoja-escenario">
-          <Figura animacion={e.animacion} animar titulo={`Animación: ${e.nombre}`} />
+          <VistaEjercicio ejercicio={e} />
           <button className="cerrar" onClick={onCerrar} aria-label="Cerrar" autoFocus><Icono nombre="cerrar" /></button>
         </div>
         <div className="hoja-cuerpo">
@@ -38,6 +38,7 @@ export function FichaEjercicio({ ejercicio: e, bloque, onCerrar }: { ejercicio: 
           <ol className="pasos">{e.pasos.map((p, i) => <li key={i}>{p}</li>)}</ol>
           <h3>Errores comunes</h3>
           <ul className="errores">{e.errores.map((p, i) => <li key={i}>{p}</li>)}</ul>
+          {creditoMedios(e.id) && <p className="credito">Imágenes: {creditoMedios(e.id)}</p>}
         </div>
       </div>
     </div>,

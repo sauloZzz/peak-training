@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { ejerciciosEn, type Ejercicio } from "../ejercicios/catalogo";
-import { Figura } from "../ejercicios/Figura";
+import { VistaEjercicio } from "../ejercicios/VistaEjercicio";
 import { aFecha, diasEntre, fechaLegible, hoyIso, indiceDiaSemana, sumarDias } from "../motor/fechas";
 import { NOMBRE_FASE } from "../motor/plan";
 import type { Bloque, Dia, Plan, Semana, Sesion } from "../motor/tipos";
@@ -142,7 +142,7 @@ function FilaBloque({ bloque, onAbrir }: { bloque: Bloque; onAbrir: (e: Ejercici
   const contenido = (
     <>
       <span className="miniatura">
-        {principal ? <Figura animacion={principal.animacion} titulo={principal.nombre} /> : <span className="sin-figura" />}
+        {principal ? <VistaEjercicio ejercicio={principal} miniatura /> : <span className="sin-figura" />}
         {principal && <span className="play"><Icono nombre="play" /></span>}
       </span>
       <span className="texto">
