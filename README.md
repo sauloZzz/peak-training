@@ -15,6 +15,9 @@ npm run build:vista  # vista previa autocontenida (sin service worker) para publ
 
 ## Publicación
 
+En **Vercel**: el repositorio se importa desde vercel.com y cada subida a `main` se publica sola (`vercel.json` ya define la compilación). También queda listo GitHub Pages:
+
+
 Cada vez que se sube algo a `main`, `.github/workflows/pages.yml` corre las pruebas, compila y publica la app en GitHub Pages
 (`https://<usuario>.github.io/peak-training/`). En el repositorio hay que activar una vez *Settings → Pages → Source: GitHub Actions*.
 
