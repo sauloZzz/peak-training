@@ -1,6 +1,9 @@
 // Iconos de trazo simple (24×24) para la navegación y los botones.
 const trazos = {
   inicio: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+  lista: "M4 5h16v4H4zM4 11h16v4H4zM4 17h10v3H4z",
+  mas: "M12 5v14M5 12h14",
+  sobre: "M3 6h18v12H3zM3 7l9 6 9-6",
   candado: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   perfil: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
   evaluacion: "M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8",

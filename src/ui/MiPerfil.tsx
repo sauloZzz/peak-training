@@ -2,18 +2,11 @@ import { useState } from "react";
 import { obtenerDisciplina } from "../disciplinas";
 import { EQUIPOS, kg } from "../motor/equipo";
 import { edadDeportiva, fechaLegible, hoyIso } from "../motor/fechas";
-import type { Atleta, Competencia, Evaluacion } from "../motor/tipos";
+import type { PlanGuardado } from "../nube/repositorio";
 import { Dialogo } from "./Dialogo";
 import { Icono } from "./iconos";
 
-export interface PlanGuardado {
-  /** Día en que se creó el plan. */
-  creadoEl: string;
-  atleta: Atleta;
-  ev: Evaluacion;
-  comp: Competencia;
-  inicio: string;
-}
+export type { PlanGuardado } from "../nube/repositorio";
 
 const NIVEL = { principiante: "Principiante", amateur: "Amateur", competidor: "Competidor" };
 const PRIORIDAD = { A: "A · la importante", B: "B · intermedia", C: "C · de fogueo" };
@@ -80,7 +73,7 @@ export function MiPerfil({ guardado, onEliminar }: { guardado: PlanGuardado; onE
           onConfirmar={() => { setConfirmando(false); onEliminar(); }}
         >
           <p>Se borra el plan de {disc.nombre.split(" (")[0].toLowerCase()} para {c.nombre || "tu competencia"}. Esto no se puede deshacer.</p>
-          <p>Volverás a los pasos de creación con tus datos actuales, listos para corregir.</p>
+          <p>Volverás a Mis planes. Tus datos quedan guardados para crear otro plan corrigiendo solo lo necesario.</p>
         </Dialogo>
       )}
     </>

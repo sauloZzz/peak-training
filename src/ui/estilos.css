@@ -528,6 +528,78 @@ button.primario:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none;
 .faltantes li { margin: 0 0 6px; }
 .faltantes button { background: none; border: 0; padding: 4px 0; color: var(--acento-texto); font-weight: 600; text-align: left; min-height: 36px; }
 
+/* --- acceso (ingresar y crear cuenta) ------------------------------------------------ */
+
+.cargando { min-height: 80vh; display: grid; place-items: center; font-size: 18px; animation: aparecer 0.6s ease both; }
+.acceso { max-width: 420px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 2px 40px; }
+.acceso > * { animation: entrar 0.45s var(--suavidad) both; }
+.acceso > :nth-child(2) { animation-delay: 0.05s; }
+.acceso > :nth-child(n + 3) { animation-delay: 0.1s; }
+.acceso-logo { display: flex; justify-content: center; font-size: 16px; margin-bottom: 26px; }
+.acceso-logo .logo { flex-direction: column; gap: 6px; }
+.acceso-logo .simbolo { width: 3.4em; }
+.acceso-logo .logo-texto { align-items: center; }
+.acceso h1 { margin: 0 0 6px; font-size: 1.9rem; text-align: center; }
+.acceso > .ayuda { text-align: center; margin-bottom: 22px; }
+.pestanas-acceso { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--tarjeta-2); margin-bottom: 16px; }
+.pestanas-acceso button { min-height: 44px; border: 0; border-radius: 11px; background: none; color: var(--suave); font-family: var(--titulos); font-weight: 600; }
+.pestanas-acceso button.activo { background: var(--tarjeta); color: var(--texto); box-shadow: var(--sombra); }
+.boton-google {
+  width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  border-radius: 14px; border: 1.5px solid var(--borde); background: var(--tarjeta); font-weight: 600; font-size: 1rem; box-shadow: var(--sombra);
+}
+.boton-google:active { transform: scale(0.98); }
+.boton-google:disabled { opacity: 0.6; }
+.separador { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--suave); font-size: 0.82rem; }
+.separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+.aviso-ok { margin: 4px 0 8px; padding: 10px 14px; border-radius: 12px; background: rgba(34, 181, 163, 0.12); color: var(--texto); font-size: 0.9rem; line-height: 1.45; }
+.enlace.centrado { display: flex; margin: 14px auto 0; }
+button.secundario.ancho { width: 100%; margin-top: 10px; }
+.sobre-icono { width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--acento-suave); color: var(--acento); }
+.sobre-icono .icono { width: 36px; height: 36px; }
+
+/* --- mis planes (feed) ------------------------------------------------------------- */
+
+.feed { padding-top: calc(16px + env(safe-area-inset-top)); }
+.feed-cabecera { display: flex; align-items: center; justify-content: space-between; }
+.feed > h1 { margin: 16px 0 4px; font-size: 2rem; line-height: 1.05; }
+.cuenta { position: relative; }
+.cuenta summary { list-style: none; cursor: pointer; }
+.cuenta summary::-webkit-details-marker { display: none; }
+.cuenta summary img, .cuenta summary span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; object-fit: cover; background: var(--acento); color: #fff; font-family: var(--titulos); font-weight: 700; box-shadow: 0 0 0 3px var(--acento-suave); }
+.cuenta-menu { position: absolute; right: 0; top: 52px; z-index: 30; width: 260px; padding: 14px; border-radius: 18px; background: var(--tarjeta); border: 1px solid var(--borde); box-shadow: var(--sombra-alta); animation: emerger 0.25s var(--suavidad); }
+.cuenta-menu p { margin: 0 0 12px; font-size: 0.88rem; color: var(--suave); overflow-wrap: anywhere; }
+.cuenta-menu button.peligro { min-height: 44px; }
+.aviso-prueba { margin: 0 0 4px; padding: 10px 14px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); font-size: 0.86rem; }
+.boton-grande.crear { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: none; margin: 18px 0 20px; }
+.boton-grande.crear .icono { width: 22px; height: 22px; stroke-width: 2.6; }
+.lista-planes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.lista-planes li { animation: entrar 0.45s var(--suavidad) both; }
+.tarjeta-plan {
+  width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; text-align: left;
+  border-radius: 20px; border: 1px solid var(--borde); background: var(--tarjeta); box-shadow: var(--sombra);
+}
+.tarjeta-plan:active { transform: scale(0.99); }
+.tarjeta-plan-icono { width: 52px; height: 52px; flex: none; border-radius: 16px; display: grid; place-items: center; background: var(--navy); --logo-monte: var(--snow); --logo-hueco: var(--navy); }
+.tarjeta-plan-icono .simbolo { width: 34px; }
+.tarjeta-plan.terminado .tarjeta-plan-icono { background: var(--teal); --logo-monte: var(--navy); --logo-hueco: var(--teal); }
+.tarjeta-plan-texto { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.tarjeta-plan-texto .disciplina { font-size: 0.72rem; font-weight: 700; color: var(--acento-texto); letter-spacing: 0.04em; text-transform: uppercase; }
+.tarjeta-plan-texto strong { font-family: var(--titulos); font-size: 1.08rem; }
+.tarjeta-plan-texto > span:not(.disciplina):not(.barra-avance), .tarjeta-plan-texto small { font-size: 0.8rem; color: var(--suave); }
+.barra-avance { display: block; height: 5px; border-radius: 5px; background: var(--tarjeta-2); margin: 6px 0 4px; overflow: hidden; }
+.barra-avance span { display: block; height: 100%; border-radius: 5px; background: var(--acento); transition: width 0.6s var(--suavidad); }
+.tarjeta-plan.terminado .barra-avance span { background: var(--teal); }
+.tarjeta-plan-dias { display: flex; flex-direction: column; align-items: center; min-width: 48px; font-family: var(--titulos); }
+.tarjeta-plan-dias strong { font-size: 1.6rem; line-height: 1; color: var(--acento); }
+.tarjeta-plan-dias small { font-size: 0.72rem; color: var(--suave); }
+.tarjeta-plan-dias .icono { color: var(--teal); }
+.ayuda.centrado { text-align: center; }
+.volver { display: inline-flex; align-items: center; gap: 4px; padding: 0; min-height: 44px; border: 0; background: none; color: var(--suave); font-weight: 600; }
+.volver .icono { width: 20px; height: 20px; }
+.navegacion.cuatro { grid-template-columns: repeat(4, 1fr); }
+@media (min-width: 760px) { .navegacion.cuatro { width: 460px; } }
+
 /* --- hover: solo en dispositivos con puntero ------------------------------------ */
 
 @media (hover: hover) {
@@ -550,6 +622,10 @@ button.primario:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none;
   .pasos-config button:hover .punto-paso { border-color: var(--acento); }
   button.secundario:hover { border-color: var(--suave); }
   button.peligro:hover { background: rgba(229, 72, 77, 0.08); }
+  .tarjeta-plan:hover { box-shadow: var(--sombra-alta); transform: translateY(-2px); border-color: var(--acento); }
+  .boton-google:hover { border-color: var(--suave); }
+  .volver:hover { color: var(--texto); }
+  .pestanas-acceso button:not(.activo):hover { color: var(--texto); }
   .presets button:not(.activo):hover, .chips-sel button:not(.activo):hover, .otros button:hover { border-color: var(--acento); color: var(--texto); }
   .equipo li:not(.marcado):hover { border-color: var(--suave); }
   .macro-punto:hover { r: 6; }

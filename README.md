@@ -13,6 +13,16 @@ npm run preview  # sirve la versión compilada
 npm run build:vista  # vista previa autocontenida (sin service worker) para publicarla como artifact
 ```
 
+## Cuentas y datos en la nube (Firebase)
+
+Con cuenta, el perfil y los planes se guardan en Firebase (Authentication + Firestore) y se ven en cualquier dispositivo. Sin configurar Firebase, la app funciona en modo de prueba: sin cuentas y con los datos solo en el navegador.
+
+1. En [console.firebase.google.com](https://console.firebase.google.com) crea un proyecto.
+2. **Authentication → Método de acceso:** activa **Google** y **Correo electrónico/contraseña**. En **Plantillas**, pon el idioma en español.
+3. **Authentication → Configuración → Dominios autorizados:** agrega el dominio de Vercel (p. ej. `peak-training.vercel.app`).
+4. **Firestore Database:** créala (modo producción) y en **Reglas** pega el contenido de `firestore.rules`.
+5. **Configuración del proyecto → Tus apps → Web (`</>`):** registra la app y copia `apiKey`, `authDomain`, `projectId` y `appId` en las variables `VITE_FIREBASE_*` de Vercel (ver `.env.example`). Vuelve a desplegar.
+
 ## Publicación
 
 En **Vercel**: el repositorio se importa desde vercel.com y cada subida a `main` se publica sola (`vercel.json` ya define la compilación). También queda listo GitHub Pages:
